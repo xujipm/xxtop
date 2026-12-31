@@ -1,6 +1,6 @@
 [xxtop]
 name=xxtop packages for $basearch
-baseurl=https://xujipm.github.io/xxtop/yum/$basearch/
+baseurl=https://xuji.me/xxtop/yum/$basearch/
 enabled=1
 includepkgs=xxtop
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-xxtop
