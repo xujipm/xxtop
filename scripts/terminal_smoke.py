@@ -25,8 +25,8 @@ def size(fd, width, height):
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", height, width, 0, 0))
 
 
-def run(binary, language, exit_key, exercise):
-    width, height = 144, 38
+def run(binary, language, exit_key, exercise, hygon=False):
+    width, height = (138, 38) if hygon else (144, 38)
     master, slave = os.openpty()
     size(slave, width, height)
     original = termios.tcgetattr(master)
@@ -35,7 +35,10 @@ def run(binary, language, exit_key, exercise):
         os.setsid()
         fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 
-    child = subprocess.Popen([binary, "--demo", "--lang", language], stdin=slave, stdout=slave,
+    args = [binary, "--demo", "--lang", language]
+    if hygon:
+        args.extend(["--vendor", "hygon", "--sort", "pid"])
+    child = subprocess.Popen(args, stdin=slave, stdout=slave,
                              stderr=slave, preexec_fn=controlling_terminal,
                              env=dict(os.environ, TERM="xterm-256color", LANG="C.UTF-8"))
     screen = pyte.Screen(width, height) if pyte else None
@@ -82,10 +85,25 @@ def run(binary, language, exit_key, exercise):
     try:
         read(8, b"sglang")
         read(0.12)
-        assert b"sglang" in raw and b"HY:0" in raw and b"NP:0.0" in raw
+        assert b"sglang" in raw and b"HY:0" in raw
+        assert (b"HY:7" if hygon else b"NP:0.0") in raw
         check("24816")
         first = len(raw)
-        if exercise:
+        if hygon:
+            key("p", "已暂停")
+            key(" ", "94720 MiB")
+            for marker in ("DTK", "hy-smi", "VBIOS", "Kernel", "平均利用率", "显存占用",
+                           "48640", "46080", "HY:7", "整卡%"):
+                check(marker)
+            key("d", "HY:0 利用率")
+            key("j", "HY:1 显存占用")
+            key("i", "[HY:1]")
+            key("i", "48640")
+            key("c", "整卡%")
+            if screen:
+                assert "平均利用率" not in page()
+            key("a", "平均利用率")
+        elif exercise:
             key("p", "PAUSED" if language == "en" else "已暂停")
             key("s24816\r", "48640")
             key(" v", "46080")
@@ -145,3 +163,4 @@ if __name__ == "__main__":
     for lang, key, full in [("zh", b"q", True), ("en", b"\x03", True), ("en", signal.SIGINT, False),
                             ("zh", signal.SIGTERM, False), ("en", signal.SIGHUP, False)]:
         run(args.binary.resolve(), lang, key, full)
+    run(args.binary.resolve(), "zh", b"q", False, hygon=True)

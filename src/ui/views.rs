@@ -5,12 +5,12 @@ use ratatui::style::{Color, Style};
 type Lines = Vec<(Color, String)>;
 fn card_line(d: &Device) -> String {
     format!(
-        "{}  {}   {}%   {} MiB   {} C   {} / {} W",
+        "{}  {}   {}   {} MiB   {}   {} / {} W",
         d.id,
         text(&d.name),
-        val(d.util_pct, 0),
+        percent(d.util_pct),
         output::memory(d),
-        val(d.temp_c, 0),
+        unit(d.temp_c, "C"),
         val(d.power_w, 1),
         val(d.power_cap_w, 0)
     )
@@ -19,12 +19,12 @@ fn allocation(a: &App, p: &Process, alloc: &Allocation) -> String {
     let card = a.frame.devices.iter().find(|d| d.id == alloc.device);
     let stats = if let Some(d) = card {
         format!(
-            "{}   {} {} MiB   {}%   {} C   {} W",
+            "{}   {} {} MiB   {}   {}   {} W",
             text(&d.name),
             a.tr("整卡", "Card"),
             output::memory(d),
-            val(d.util_pct, 0),
-            val(d.temp_c, 0),
+            percent(d.util_pct),
+            unit(d.temp_c, "C"),
             val(d.power_w, 1)
         )
     } else {
@@ -164,6 +164,14 @@ fn details(a: &App) -> Lines {
                 (
                     "整卡% 是整卡计算利用率。占容量% 是该进程显存占整卡容量的比例。",
                     "CARD% is device utilization. SHARE% is process memory / device capacity.",
+                ),
+                (
+                    "总览曲线显示平均利用率和显存占比。d 切换到选中卡的曲线。",
+                    "Overview plots mean utilization and VRAM use. Press d for the selected card.",
+                ),
+                (
+                    "显存占比按总容量计算。温度取最高值，功耗按可见设备相加。",
+                    "VRAM is capacity-weighted. Peak is the hottest card. Power is summed.",
                 ),
                 (
                     "不同卡上重复显示的 CPU 和 RSS 属于同一 PID，不要相加。",
@@ -350,7 +358,7 @@ pub fn users(c: &mut Canvas, a: &mut App, top: usize, end: usize) {
         let y = top + 1 + i - first;
         if i == a.selected_user {
             c.fill(y, Style::new().bg(SELECT));
-            c.label(0, y, ">", bold(WHITE))
+            c.label(0, y, c.glyph("▸", ">"), bold(TEAL))
         }
         c.put(3, y, 15, text(&u.name), ink(VIOLET));
         c.right(19, y, 5, &u.jobs.to_string(), ink(WHITE));
@@ -399,57 +407,32 @@ pub fn history(c: &mut Canvas, a: &mut App, top: usize, end: usize) {
         let y = top + 1 + i - first;
         if i == a.selected_card {
             c.fill(y, Style::new().bg(SELECT));
-            c.label(0, y, ">", bold(WHITE))
+            c.label(0, y, c.glyph("▸", ">"), bold(TEAL))
         }
         c.put(2, y, 8, &d.id, bold(vendor(d.vendor)));
-        c.right(10, y, 5, &val(d.util_pct, 0), ink(heat(d.util_pct)));
-        c.right(18 + sp, y, 5, &val(d.vram_pct, 0), ink(SKY));
+        c.right(10, y, 5, &percent(d.util_pct), ink(TEAL));
+        c.right(
+            18 + sp,
+            y,
+            5,
+            &percent(d.vram_pct),
+            ink(memory_color(d.vram_pct)),
+        );
         if let Some(trace) = a.history.get(&d.identity()) {
             c.spark(16, y, sp, trace.iter().map(|p| p.util), 100., TEAL);
             c.spark(24 + sp, y, sp, trace.iter().map(|p| p.vram), 100., SKY);
         }
         a.hits.push((0, c.w, y, Hit::Device(i)));
     }
-    inspector(c, a, top + slots + 2, end);
+    history_charts(c, a, top + slots + 2, end);
 }
 
-pub fn inspector(c: &mut Canvas, a: &App, top: usize, end: usize) {
+fn history_charts(c: &mut Canvas, a: &App, top: usize, end: usize) {
     if top >= end {
         return;
     }
     let mut y = top;
-    let card = a.card();
-    if !a.card_focus
-        && let Some(r) = a.row()
-        && !r.parent
-    {
-        let p = r.process(&a.frame);
-        let summary = format!(
-            " PID {}   {}   {}   {} {} MiB   {}",
-            p.pid,
-            text(&p.user),
-            text(&p.name),
-            a.tr("合计", "Total"),
-            val(p.vram_mib, 0),
-            p.allocations
-                .iter()
-                .take(16)
-                .map(|x| format!("{} {} MiB", x.device, val(x.vram_mib, 0)))
-                .collect::<Vec<_>>()
-                .join("   ")
-        );
-        c.fill(y, Style::new().bg(SUBTLE));
-        c.label(0, y, &summary, ink(SKY));
-        y += 1;
-        if end - y >= 7 && !p.command.is_empty() {
-            c.label(1, y, offset(&p.command, a.cmd_offset), ink(WHITE));
-            y += 1
-        }
-    }
-    let Some(d) = card else { return };
-    if y >= end {
-        return;
-    }
+    let Some(d) = a.card() else { return };
     let info = format!(
         "{}   PCI {}   {}  VBIOS {}",
         card_line(d),

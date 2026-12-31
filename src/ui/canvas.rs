@@ -1,5 +1,5 @@
 //! Geometry in terminal cells. No byte slicing of CJK text or combining marks.
-use crate::model::{Metric, Vendor};
+use crate::model::{Device, Metric, Vendor, text};
 use ratatui::{
     buffer::Buffer,
     layout::Rect,
@@ -8,18 +8,21 @@ use ratatui::{
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 pub type Ink = Style;
-pub const TEAL: Color = Color::Indexed(80);
-pub const SKY: Color = Color::Indexed(111);
-pub const GREEN: Color = Color::Indexed(114);
-pub const GOLD: Color = Color::Indexed(221);
-pub const RED: Color = Color::Indexed(210);
-pub const VIOLET: Color = Color::Indexed(183);
-pub const WHITE: Color = Color::Indexed(253);
-pub const MUTED: Color = Color::Indexed(247);
-pub const QUIET: Color = Color::Indexed(243);
-pub const BAND: Color = Color::Indexed(236);
-pub const SELECT: Color = Color::Indexed(24);
-pub const SUBTLE: Color = Color::Indexed(235);
+// hcutop's dark palette keeps compute and memory visually distinct. High
+// compute utilization is normal for a training job, not a thermal alarm.
+pub const NIGHT: Color = Color::Rgb(0x10, 0x17, 0x21);
+pub const BAND: Color = Color::Rgb(0x1a, 0x27, 0x36);
+pub const SELECT: Color = Color::Rgb(0x21, 0x3e, 0x50);
+pub const SUBTLE: Color = Color::Rgb(0x19, 0x2c, 0x3a);
+pub const WHITE: Color = Color::Rgb(0xe4, 0xee, 0xf7);
+pub const MUTED: Color = Color::Rgb(0x94, 0xaa, 0xbd);
+pub const QUIET: Color = Color::Rgb(0x35, 0x48, 0x5b);
+pub const TEAL: Color = Color::Rgb(0x69, 0xe4, 0xc2);
+pub const SKY: Color = Color::Rgb(0x91, 0xb3, 0xff);
+pub const VIOLET: Color = Color::Rgb(0xc2, 0xa1, 0xfa);
+pub const GOLD: Color = Color::Rgb(0xff, 0xca, 0x76);
+pub const RED: Color = Color::Rgb(0xff, 0x8d, 0x87);
+pub const GREEN: Color = Color::Rgb(0x9f, 0xde, 0x80);
 pub fn ink(c: Color) -> Ink {
     Style::new().fg(c)
 }
@@ -34,24 +37,49 @@ pub fn vendor(v: Vendor) -> Color {
         Vendor::Amd => GOLD,
     }
 }
-pub fn heat(m: Metric) -> Color {
+pub fn memory_color(m: Metric) -> Color {
     match m {
-        Some(q) if q >= 90. => RED,
-        Some(q) if q >= 70. => GOLD,
-        Some(_) => GREEN,
-        None => QUIET,
+        Some(q) if q >= 98. => RED,
+        Some(q) if q >= 90. => GOLD,
+        Some(_) => SKY,
+        None => MUTED,
     }
 }
 pub fn temp(m: Metric) -> Color {
     match m {
-        Some(q) if q >= 85. => RED,
-        Some(q) if q >= 70. => GOLD,
+        Some(q) if q >= 88. => RED,
+        Some(q) if q >= 78. => GOLD,
         Some(_) => WHITE,
-        None => QUIET,
+        None => MUTED,
     }
+}
+pub fn unit(m: Metric, suffix: &str) -> String {
+    m.map_or_else(|| "--".into(), |n| format!("{n:.0}{suffix}"))
+}
+pub fn percent(m: Metric) -> String {
+    unit(m, "%")
 }
 pub fn width(s: &str) -> usize {
     UnicodeWidthStr::width(s)
+}
+pub fn model_name(d: &Device, w: usize) -> &str {
+    let mut name = text(&d.name);
+    for prefix in [
+        "NVIDIA ",
+        "AMD ",
+        "Instinct ",
+        "Hygon ",
+        "Huawei ",
+        "Ascend ",
+    ] {
+        if width(name) <= w {
+            break;
+        }
+        if let Some(short) = name.strip_prefix(prefix).filter(|s| !s.is_empty()) {
+            name = short
+        }
+    }
+    name
 }
 pub fn offset(s: &str, start: usize) -> &str {
     let mut n = 0;
@@ -94,8 +122,13 @@ impl Canvas {
     pub fn new(width: u16, height: u16, ascii: bool, mono: bool) -> Self {
         let w = width.saturating_sub(1).clamp(1, 1024);
         let h = height.clamp(1, 300);
+        let area = Rect::new(0, 0, w, h);
+        let mut buf = Buffer::empty(area);
+        if !mono {
+            buf.set_style(area, ink(WHITE).bg(NIGHT));
+        }
         Self {
-            buf: Buffer::empty(Rect::new(0, 0, w, h)),
+            buf,
             w: w as usize,
             h: h as usize,
             ascii,
@@ -104,7 +137,7 @@ impl Canvas {
     }
     fn style(&self, mut s: Ink) -> Ink {
         if self.mono {
-            if s.bg == Some(SELECT) || s.bg == Some(BAND) {
+            if matches!(s.bg, Some(SELECT | BAND | TEAL)) {
                 s = s.add_modifier(Modifier::REVERSED);
             }
             s.bg = None;
@@ -134,6 +167,18 @@ impl Canvas {
     pub fn label(&mut self, x: usize, y: usize, s: &str, style: Ink) {
         self.put(x, y, self.w, s, style)
     }
+    pub fn glyph<'a>(&self, unicode: &'a str, ascii: &'a str) -> &'a str {
+        if self.ascii { ascii } else { unicode }
+    }
+    pub fn elide(&mut self, x: usize, y: usize, w: usize, s: &str, style: Ink) {
+        let w = w.min(self.w.saturating_sub(x));
+        if w > 0 && width(s) > w {
+            self.put(x, y, w - 1, s, style);
+            self.label(x + w - 1, y, self.glyph("…", "~"), style);
+        } else {
+            self.put(x, y, w, s, style)
+        }
+    }
     pub fn right(&mut self, x: usize, y: usize, w: usize, s: &str, style: Ink) {
         self.put(x + w.saturating_sub(width(s)), y, w, s, style)
     }
@@ -141,16 +186,24 @@ impl Canvas {
         if w == 0 {
             return;
         }
-        let filled = (p.unwrap_or(0.).clamp(0., 100.) * w as f64 / 100.).round() as usize;
-        let (a, b) = if self.ascii {
-            ("#", "-")
+        let Some(q) = p else {
+            self.put(x, y, w, &self.glyph("·", ".").repeat(w), ink(QUIET));
+            return;
+        };
+        let mut filled = (q.clamp(0., 100.) * w as f64 / 100.).round() as usize;
+        if w > 1 && (1.0..=99.).contains(&q) {
+            filled = filled.clamp(1, w - 1)
+        }
+        let a = self.glyph("▮", "#");
+        let b = if self.mono {
+            self.glyph("·", "-")
         } else {
-            ("━", "─")
+            self.glyph("▮", "-")
         };
         self.put(x, y, filled, &a.repeat(filled), ink(color));
         self.put(x + filled, y, w - filled, &b.repeat(w - filled), ink(QUIET))
     }
-    /// Two samples per terminal column in Unicode mode. Missing data breaks
+    /// Two dots per terminal column in Unicode mode. Missing data breaks
     /// the line rather than connecting across gaps or plotting a zero.
     pub fn curve(
         &mut self,
@@ -162,7 +215,7 @@ impl Canvas {
     ) {
         let (x, y) = at;
         let (w, h) = size;
-        if w == 0 || h == 0 {
+        if w == 0 || h == 0 || data.is_empty() {
             return;
         }
         let (dx, dy) = if self.ascii { (1, 1) } else { (2, 4) };
@@ -170,10 +223,12 @@ impl Canvas {
         let mut cells = vec![0u8; w * h];
         let last = h * dy - 1;
         let mut prev = None;
-        let sample = &data[data.len().saturating_sub(w * dx)..];
-        let left = w * dx - sample.len();
-        for (i, &m) in sample.iter().enumerate() {
-            let Some(v) = m else {
+        // A short trace expands up to four cells between measured points.
+        // Keep it right-aligned so the newest reading is always at the edge.
+        let columns = (w * dx).min(data.len().saturating_sub(1) * 4 * dx + 1);
+        let left = w * dx - columns;
+        for i in 0..columns {
+            let Some(v) = plot_value(data, i, columns) else {
                 prev = None;
                 continue;
             };
@@ -199,6 +254,13 @@ impl Canvas {
                 })
                 .collect();
             self.put(x, y + k, w, &body, ink(color));
+            if h >= 3 && (k == h - 1 || k == h / 2) {
+                for (i, &bits) in row.iter().enumerate() {
+                    if bits == 0 {
+                        self.put(x + i, y + k, 1, self.glyph("·", "."), ink(QUIET))
+                    }
+                }
+            }
         }
     }
     pub fn spark(
@@ -216,19 +278,25 @@ impl Canvas {
         let blocks = if self.ascii {
             ['.', ':', '-', '=', '+', '*', '#', '@']
         } else {
-            ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█']
+            // Leave a little headroom so two saturated rows never touch.
+            ['·', '▁', '▂', '▃', '▄', '▅', '▆', '▇']
         };
         let chars: Vec<_> = vals
             .map(|val| {
                 if let Some(v) = val {
-                    blocks[(((v / cap.max(1.)).clamp(0., 1.) * 7.).round() as usize).min(7)]
+                    let level = (v / cap.max(1.)).clamp(0., 1.) * 7.;
+                    blocks[if v > 0. {
+                        (level.round() as usize).max(1)
+                    } else {
+                        0
+                    }]
                 } else {
                     ' '
                 }
             })
             .collect();
         let left = w.saturating_sub(chars.len());
-        if left > 0 && self.h < 38 {
+        if left > 0 {
             let guide: String = (0..left)
                 .map(|i| if i % 6 == 0 { '.' } else { ' ' })
                 .collect();
@@ -236,5 +304,56 @@ impl Canvas {
         }
         let body: String = chars.iter().skip(chars.len().saturating_sub(w)).collect();
         self.put(x + left, y, w, &body, ink(c));
+    }
+}
+
+// The display uses equal horizontal spacing per sample. For long histories
+// each interior bin represents its mean. Any hole breaks the segment.
+fn plot_value(data: &[Metric], i: usize, n: usize) -> Metric {
+    if i + 1 == n {
+        return data[data.len() - 1];
+    }
+    if i == 0 {
+        return data[0];
+    }
+    if data.len() >= n {
+        let start = 1 + (i - 1) * (data.len() - 2) / (n - 2);
+        let end = 1 + i * (data.len() - 2) / (n - 2);
+        let bin = &data[start..end];
+        return bin
+            .iter()
+            .copied()
+            .sum::<Metric>()
+            .map(|sum| sum / bin.len() as f64);
+    }
+    let pos = i * (data.len() - 1);
+    let left = pos / (n - 1);
+    let delta = pos % (n - 1);
+    let a = data[left]?;
+    if delta == 0 {
+        return Some(a);
+    }
+    let b = data[left + 1]?;
+    Some(a + (b - a) * (delta as f64) / (n - 1) as f64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn history_keeps_endpoints_and_breaks_at_missing_samples() {
+        let short = [Some(10.), None, Some(90.)];
+        assert_eq!(plot_value(&short, 0, 9), Some(10.));
+        assert_eq!(plot_value(&short, 8, 9), Some(90.));
+        for i in 1..8 {
+            assert_eq!(plot_value(&short, i, 9), None)
+        }
+        let long = [Some(1.), Some(8.), Some(12.), None, Some(99.), Some(51.)];
+        assert_eq!(
+            (0..4).map(|i| plot_value(&long, i, 4)).collect::<Vec<_>>(),
+            [Some(1.), Some(10.), None, Some(51.)]
+        );
+        assert_eq!(plot_value(&[Some(7.)], 0, 1), Some(7.));
     }
 }

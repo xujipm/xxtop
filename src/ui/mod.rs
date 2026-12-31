@@ -1,4 +1,7 @@
 mod canvas;
+mod charts;
+mod dashboard;
+mod header;
 mod input;
 mod render;
 mod state;
@@ -71,7 +74,7 @@ impl Drop for Worker {
 pub fn run(o: Options, stop: Arc<AtomicBool>) -> Result<(), String> {
     let mut app = App::new(&o);
     if o.demo {
-        app.load_demo_history(o.demo_node())
+        app.load_demo_history(&o)
     }
     let replay = o.replay.is_some();
     let mouse = !o.no_mouse;

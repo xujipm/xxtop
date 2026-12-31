@@ -5,7 +5,40 @@ pub fn sample(n: u64, node: Option<Vendor>) -> Frame {
 }
 /// Only the interactive demo preloads earlier synthetic observations.
 pub fn past(n: usize, node: Option<Vendor>) -> impl Iterator<Item = Frame> {
-    (1..=n).rev().map(move |i| at(-(i as f64), node))
+    (1..=n).rev().map(move |i| {
+        let t = i as f64;
+        let mut frame = at(-t, node);
+        // Synthetic prehistory only. Simulate batches, synchronized
+        // checkpoints and successive changes in reserved memory.
+        for (index, d) in frame.devices.iter_mut().enumerate() {
+            let cycle = (t + index as f64 * 0.6) % 71.;
+            let checkpoint = if (9.0..25.).contains(&cycle) {
+                ((cycle - 9.) * std::f64::consts::PI / 16.).sin() * 0.71
+            } else {
+                0.
+            };
+            let batch = 1. + 0.14 * (t * 0.18).sin() + 0.1 * (t * 0.045).sin();
+            d.util_pct = d
+                .util_pct
+                .map(|u| (u * batch * (1. - checkpoint)).clamp(0., 100.));
+            d.temp_c = d.util_pct.map(|u| 32. + 0.45 * u);
+            d.power_w = d
+                .util_pct
+                .zip(d.power_cap_w)
+                .map(|(u, w)| w * (0.07 + 0.84 * u / 100.));
+            let phase = (t + index as f64 * 2.) % 117.;
+            let factor = match phase as usize {
+                0..=19 => 1.,
+                20..=46 => 0.86,
+                47..=58 => 0.62,
+                59..=88 => 0.76,
+                _ => 0.94,
+            };
+            d.vram_used_mib = d.vram_used_mib.map(|m| m * factor);
+            d.vram_pct = ratio(d.vram_used_mib, d.vram_total_mib);
+        }
+        frame
+    })
 }
 fn at(t: f64, node: Option<Vendor>) -> Frame {
     let mut f = Frame::new("demo");

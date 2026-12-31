@@ -1,119 +1,7 @@
-use super::{canvas::*, state::*, table, views};
-use crate::{model::*, output};
+use super::{canvas::*, dashboard, header, state::*, views};
+use crate::model::*;
 use ratatui::{buffer::Buffer, style::Style};
 
-fn navbar(c: &mut Canvas, a: &mut App) {
-    let f = &a.frame;
-    let mode = if a.stale.is_some() {
-        a.tr("过期", "STALE")
-    } else if a.paused {
-        a.tr("已暂停", "PAUSED")
-    } else if a.finished {
-        a.tr("回放结束", "END")
-    } else {
-        match f.mode.as_str() {
-            "demo" => "DEMO",
-            "replay" => "REPLAY",
-            "live" => "LIVE",
-            _ => "...",
-        }
-    };
-    let status = if f.mode == "live" && a.stale.is_none() && !a.paused {
-        GREEN
-    } else {
-        GOLD
-    };
-    let at = if f.time_unix_ms == 0 {
-        "--:--:--".into()
-    } else {
-        clock(f.time_unix_ms)
-    };
-    let mut right = format!(" {mode}   {}s  ", a.interval.as_secs_f64());
-    if f.mode == "demo" && mode != "DEMO" {
-        right.insert_str(0, " DEMO")
-    }
-    if f.mode == "replay" && mode != "REPLAY" {
-        right.insert_str(0, " REPLAY")
-    }
-    if c.w >= 90 {
-        right.push_str(&format!("{at} UTC "))
-    }
-    let limit = c.w.saturating_sub(width(&right));
-    c.fill(0, Style::new().bg(BAND));
-    c.label(1, 0, "xxtop", bold(TEAL));
-    let mut x = 8;
-    if c.w >= 99 {
-        c.label(x, 0, env!("CARGO_PKG_VERSION"), ink(MUTED));
-        x += 7
-    }
-    if c.w >= 123 && !f.host.name.is_empty() {
-        let w = width(&f.host.name).min((c.w - 110).min(28));
-        c.put(x, 0, w, &f.host.name, bold(WHITE));
-        x += w + 3;
-    }
-    let long = x + if a.zh { 41 } else { 49 } <= limit;
-    for (i, view) in View::ALL.iter().enumerate() {
-        let active = *view == a.view;
-        let title = if long || active {
-            format!(" {} {} ", i + 1, view.title(a.zh))
-        } else {
-            format!(" {} ", i + 1)
-        };
-        let style = if active {
-            bold(WHITE).bg(SELECT)
-        } else {
-            ink(MUTED)
-        };
-        if x + width(&title) > limit {
-            break;
-        }
-        c.label(x, 0, &title, style);
-        let end = x + width(&title);
-        a.hits.push((x, end, 0, Hit::Tab(*view)));
-        x = end;
-    }
-    c.label(limit, 0, &right, bold(status))
-}
-fn host_line(c: &mut Canvas, a: &App, y: usize) {
-    let f = &a.frame;
-    let h = &f.host;
-    let host = if c.w < 123 && !h.name.is_empty() {
-        format!("{}   ", h.name)
-    } else {
-        String::new()
-    };
-    let desc = format!(
-        "{host}Kernel {}   OS {}   {} {}   {} ms",
-        text(&h.kernel),
-        text(&h.os),
-        a.tr("运行", "Up"),
-        age(h.uptime_s),
-        f.sample_ms
-    );
-    c.label(1, y, &desc, ink(WHITE));
-}
-fn stack_lines(c: &mut Canvas, a: &App, mut y: usize) -> usize {
-    for (&v, s) in &a.frame.stacks {
-        let desc = output::versions(v, s);
-        let rest = desc.strip_prefix(v.code()).unwrap_or(&desc).trim_start();
-        c.label(1, y, v.code(), bold(vendor(v)));
-        c.label(6, y, rest, ink(WHITE));
-        let base = width(rest) + 9;
-        if base < c.w {
-            let more = format!(
-                "{}  IDs {}  PID {}",
-                text(&s.source),
-                text(&s.id_space),
-                text(&s.process_source)
-            );
-            if width(&more) + base < c.w {
-                c.label(base, y, &more, ink(MUTED))
-            }
-        }
-        y += 1
-    }
-    y
-}
 fn footer(c: &mut Canvas, a: &App) {
     let y = c.h - 2;
     let f = &a.frame;
@@ -207,7 +95,12 @@ fn footer(c: &mut Canvas, a: &App) {
         }
         (desc, MUTED)
     };
-    c.label(1, y, &message, ink(color));
+    let message = if c.ascii {
+        message.replace("↑↓", "Up/Dn")
+    } else {
+        message
+    };
+    c.elide(1, y, c.w - 1, &message, ink(color));
     c.fill(y + 1, Style::new().bg(BAND));
     let keys = if a.overlay != Overlay::None {
         &[
@@ -223,8 +116,16 @@ fn footer(c: &mut Canvas, a: &App) {
             ("Enter", "详情", "details"),
             ("Space", "标记", "mark"),
             ("s", "查找", "find"),
-            ("p", "暂停", "pause"),
-            ("d", "设备", "cards"),
+            if a.paused {
+                ("p", "继续", "resume")
+            } else {
+                ("p", "暂停", "pause")
+            },
+            if a.card_focus {
+                ("d", "进程", "jobs")
+            } else {
+                ("d", "设备", "cards")
+            },
             ("i", "本卡", "isolate"),
             ("o", "排序", "sort"),
             ("v", "已标记", "marked"),
@@ -257,7 +158,7 @@ pub fn render(a: &mut App, width: u16, height: u16) -> Buffer {
         );
         return c.buf;
     }
-    navbar(&mut c, a);
+    header::navbar(&mut c, a);
     let end = c.h - 2;
     if a.overlay != Overlay::None || a.view == View::System {
         views::document(&mut c, a, 2, end);
@@ -269,13 +170,9 @@ pub fn render(a: &mut App, width: u16, height: u16) -> Buffer {
             ink(TEAL),
         );
     } else {
-        host_line(&mut c, a, 1);
-        let mut top = 2;
-        if a.frame.stacks.len() + 9 <= end {
-            top = stack_lines(&mut c, a, top)
-        }
+        let top = header::metadata(&mut c, a);
         match a.view {
-            View::Overview | View::Tree => table::overview(&mut c, a, top, end),
+            View::Overview | View::Tree => dashboard::overview(&mut c, a, top, end),
             View::History => views::history(&mut c, a, top, end),
             View::Users => views::users(&mut c, a, top, end),
             View::System => unreachable!(),

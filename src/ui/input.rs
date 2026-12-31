@@ -105,12 +105,19 @@ impl App {
         }
     }
     fn toggle_focus(&mut self) {
+        if self.view == View::Tree {
+            let card = self.card_index();
+            self.switch(View::Overview);
+            self.selected_card = card;
+            self.card_focus = true;
+            return;
+        }
         if self.view == View::History {
             self.switch(View::Overview);
             self.card_focus = true;
             return;
         }
-        if !matches!(self.view, View::Overview | View::Tree) {
+        if self.view != View::Overview {
             return;
         }
         if !self.card_focus {

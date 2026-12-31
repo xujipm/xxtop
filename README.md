@@ -8,6 +8,12 @@
 
 上图来自 `xxtop --demo --vendor hygon --sort pid --lang zh`，空格标记了 PID 24816。这个进程在 `HY:0` 和 `HY:1` 分别用了 **48640 MiB** 和 **46080 MiB**，合计 **94720 MiB**。选中其中一行，设备区会同时指示它用到的其他卡。
 
+## 看总览
+
+- **先看主机和卡。** 顶部按厂商分列显示版本和采集来源。设备表中绿色是计算利用率，蓝色是显存占比。显存达到 90% 变黄，达到 98% 变红。计算满载仍显示绿色。
+- **再看趋势。** 两张图默认显示可见设备的平均计算利用率和总显存占比。按 `d` 后用方向键切换[单卡曲线](docs/images/focus-zh.png)，按 `i` 只看这张卡上的进程。按 `2` 可单独查看历史。
+- **按窗口大小排版。** [80×24 窄屏](docs/images/hy-narrow-zh.png)保留卡号、PID 和显存明细。扩大窗口后自动增加曲线、时钟和进程列。按 `c` 收起曲线给进程腾出空间，`a` 恢复自动布局，`f` 展开更多设备信息。
+
 ## 在服务器上运行
 
 直接运行 `xxtop` 即可自动识别本机设备。单厂商节点只显示检测到的设备和对应版本行。也可以限定厂商，跳过其他厂商工具。
@@ -25,13 +31,13 @@ xxtop --doctor             # 核对数据来源、版本、编号、缺失指标
 
 ## 安装
 
-GitHub 访问慢时，打开[项目下载页](https://xuji.me/xxtop/#binary)即可复制自动选架构和校验的安装命令。也可按 `uname -m` 选择以下 v0.1.0 文件。
+GitHub 访问慢时，打开[项目下载页](https://xuji.me/xxtop/#binary)即可复制自动选架构和校验的安装命令。也可按 `uname -m` 选择以下 v0.2.0 文件。
 
 | Linux 文件 | 项目直连 | 第三方转发 |
 | --- | --- | --- |
-| x86_64 / amd64 | [直连下载](https://xuji.me/xxtop/releases/v0.1.0/xxtop-linux-amd64) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-amd64) |
-| aarch64 / arm64 | [直连下载](https://xuji.me/xxtop/releases/v0.1.0/xxtop-linux-arm64) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-arm64) |
-| 双架构离线包 | [直连下载](https://xuji.me/xxtop/releases/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz) |
+| x86_64 / amd64 | [直连下载](https://xuji.me/xxtop/releases/v0.2.0/xxtop-linux-amd64) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-linux-amd64) |
+| aarch64 / arm64 | [直连下载](https://xuji.me/xxtop/releases/v0.2.0/xxtop-linux-arm64) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-linux-arm64) |
+| 双架构离线包 | [直连下载](https://xuji.me/xxtop/releases/v0.2.0/xxtop-v0.2.0-linux-offline.tar.gz) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-v0.2.0-linux-offline.tar.gz) |
 
 手动下载后先[校验签名和 SHA-256](docs/install.md#离线与单文件)。yum、apt、pip 的项目源支持域名直连，使用时无需加代理前缀。
 
@@ -65,7 +71,7 @@ sudo yum --disablerepo='*' --enablerepo=xxtop install -y xxtop
 | 整卡已用 / 总量 | 包含其他进程及驱动自身的显存，单位 MiB。 |
 | 整卡 % | 设备的计算利用率，昇腾按芯片显示。不能当成单个进程的计算占比。 |
 | 温度 / 功耗 | 当前行对应设备的温度和功耗，单位 °C、W。 |
-| CPU / RSS / 运行时间 | 主机进程指标。跨卡重复显示的 CPU 和 RSS 只应计算一次，用户汇总已去重。 |
+| CPU / RSS GiB / 运行时间 | 主机进程指标。RSS 以 GiB 显示。跨卡重复显示的 CPU 和 RSS 只应计算一次，用户汇总已去重。 |
 
 `--` 表示没有可用读数。厂商只给跨卡总显存时，单卡列保留 `--`，按 `Enter` 查看合计。仅有卡数、没有卡号时会标为 `HY:?`。主机 CPU 和进程 CPU 需要两次采样计算增量。
 

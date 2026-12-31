@@ -6,18 +6,18 @@
 
 ## GitHub 访问慢时
 
-优先使用[项目直连](https://xuji.me/xxtop/#binary)。`xuji.me` 是项目的 GitHub Pages 自定义域名，直接请求该域名可跳过 `github.io` 入口。能否稳定连接取决于服务器的出口网络。内网不允许访问外部站点时，可在其他机器下载[双架构离线包](https://xuji.me/xxtop/releases/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz)，校验后再传入。
+优先使用[项目直连](https://xuji.me/xxtop/#binary)。`xuji.me` 是项目的 GitHub Pages 自定义域名，直接请求该域名可跳过 `github.io` 入口。能否稳定连接取决于服务器的出口网络。内网不允许访问外部站点时，可在其他机器下载[双架构离线包](https://xuji.me/xxtop/releases/v0.2.0/xxtop-v0.2.0-linux-offline.tar.gz)，校验后再传入。
 
 ### 单文件安装，自动切换线路
 
-下方命令固定安装 v0.1.0。优先走项目直连，下载或校验失败时改用 [GH-Proxy](https://gh-proxy.com/) 转发同一个公开附件。两条线路都校验失败时会停止安装。使用 root 时安装到 `/usr/local/bin`，普通用户安装到 `~/.local/bin`。已经通过 yum、apt 或 pip 安装的机器请继续用相应的包管理器，以免同名命令互相覆盖。
+下方命令固定安装 v0.2.0。优先走项目直连，下载或校验失败时改用 [GH-Proxy](https://gh-proxy.com/) 转发同一个公开附件。两条线路都校验失败时会停止安装。使用 root 时安装到 `/usr/local/bin`，普通用户安装到 `~/.local/bin`。已经通过 yum、apt 或 pip 安装的机器请继续用相应的包管理器，以免同名命令互相覆盖。
 
 ```sh
 (
   set -eu
   case "$(uname -m)" in
-    x86_64)  arch=amd64; sha=fa6b40693343405a1f381757f9ad599b0385909ba206c9c5724b207ac5e1c97e ;;
-    aarch64|arm64) arch=arm64; sha=a84bab361e5e138df6d30d1bde8e8d1c489b994dd70fb6d5549fc35be65a2c50 ;;
+    x86_64)  arch=amd64; sha=b66d5de859ccd5667cf1179e407247da40c9eae8610da61e1af88f181bd2ffe2 ;;
+    aarch64|arm64) arch=arm64; sha=8cd490caf6e2032c7ba102c3ffe9ede58f177d68f324c1b19243ab6dcd2cd5e9 ;;
     *) echo '仅支持 Linux x86_64 和 ARM64' >&2; exit 1 ;;
   esac
   test "$(uname -s)" = Linux || { echo '请在 Linux 服务器上运行' >&2; exit 1; }
@@ -28,8 +28,8 @@
       "$1/xxtop-linux-$arch" -o "$tmp" &&
     printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
   }
-  fetch_xxtop https://xuji.me/xxtop/releases/v0.1.0 ||
-    fetch_xxtop https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0 ||
+  fetch_xxtop https://xuji.me/xxtop/releases/v0.2.0 ||
+    fetch_xxtop https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0 ||
     exit 1
   if [ "$(id -u)" = 0 ]; then bin=/usr/local/bin; else bin="$HOME/.local/bin"; fi
   install -Dm755 "$tmp" "$bin/xxtop"
@@ -43,11 +43,11 @@
 在完整的 GitHub Release 附件 URL 前加 `https://gh-proxy.com/`，保留原来的 `https://`。用固定版本号保证附件和校验文件属于同一版。以下命令下载 x86_64 程序并比对已知 SHA-256。
 
 ```sh
-curl -fSL https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-amd64 -o xxtop-linux-amd64 &&
-echo 'fa6b40693343405a1f381757f9ad599b0385909ba206c9c5724b207ac5e1c97e  xxtop-linux-amd64' | sha256sum -c -
+curl -fSL https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-linux-amd64 -o xxtop-linux-amd64 &&
+echo 'b66d5de859ccd5667cf1179e407247da40c9eae8610da61e1af88f181bd2ffe2  xxtop-linux-amd64' | sha256sum -c -
 ```
 
-其他附件可用相同前缀，详见[下载表](../README.md#安装)。转发服务由第三方运营，请只转发公开文件，不要携带令牌、Cookie 或私有仓库凭据。可从项目域名获取[校验清单](https://xuji.me/xxtop/releases/v0.1.0/SHA256SUMS)、[签名](https://xuji.me/xxtop/releases/v0.1.0/SHA256SUMS.asc)与[公钥](https://xuji.me/xxtop/releases/v0.1.0/xxtop-key.asc)，按下方[离线校验](#离线与单文件)操作。yum、apt 和 pip 的源地址直接使用 `xuji.me`，无需套用代理前缀。
+其他附件可用相同前缀，详见[下载表](../README.md#安装)。转发服务由第三方运营，请只转发公开文件，不要携带令牌、Cookie 或私有仓库凭据。可从项目域名获取[校验清单](https://xuji.me/xxtop/releases/v0.2.0/SHA256SUMS)、[签名](https://xuji.me/xxtop/releases/v0.2.0/SHA256SUMS.asc)与[公钥](https://xuji.me/xxtop/releases/v0.2.0/xxtop-key.asc)，按下方[离线校验](#离线与单文件)操作。yum、apt 和 pip 的源地址直接使用 `xuji.me`，无需套用代理前缀。
 
 ## yum 与 dnf
 
@@ -112,7 +112,7 @@ xxtop --version
 
 从[项目下载页](https://xuji.me/xxtop/#binary)或 [GitHub Releases](https://github.com/xujipm/xxtop/releases/latest) 获取以下文件，用 U 盘或可信传输方式带到服务器。
 
-- `xxtop-linux-amd64` 对应 `x86_64`，`xxtop-linux-arm64` 对应 `aarch64`。也可选包含两者、许可证和手册的 `xxtop-v0.1.0-linux-offline.tar.gz`。
+- `xxtop-linux-amd64` 对应 `x86_64`，`xxtop-linux-arm64` 对应 `aarch64`。也可选包含两者、许可证和手册的 `xxtop-v0.2.0-linux-offline.tar.gz`。
 - 同一个发布版本的 `SHA256SUMS`、`SHA256SUMS.asc`、`xxtop-key.asc`。公钥指纹为 `82FD 076A C41B 702E 52C4 0AB3 F87C D334 D648 C48D`。
 
 在下载目录中校验公钥和签名。以下命令使用 GnuPG，临时公钥环不写入个人信任库。
@@ -132,8 +132,8 @@ xxtop --version
 确认所选程序或压缩包已显示 `OK`。下载离线包时先运行以下命令，下载单文件时跳过。
 
 ```sh
-tar -xzf xxtop-v0.1.0-linux-offline.tar.gz &&
-cd xxtop-v0.1.0-linux-offline &&
+tar -xzf xxtop-v0.2.0-linux-offline.tar.gz &&
+cd xxtop-v0.2.0-linux-offline &&
 sha256sum -c SHA256SUMS
 ```
 

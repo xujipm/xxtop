@@ -8,11 +8,17 @@ Find out which process uses each accelerator and how much memory is left on that
 
 The screenshot uses synthetic data from `xxtop --demo --vendor hygon --sort pid --lang en`. PID 24816 holds 48,640 MiB on `HY:0` and 46,080 MiB on `HY:1`. Select either row to highlight both cards. Press `Enter` to see the 94,720 MiB total and the allocation on each card.
 
+### Reading the overview
+
+Compute stays green at high utilization. VRAM turns amber at 90% and red at 98%. The two plots show mean utilization and total VRAM used as a fraction of total capacity. Press `d` and select a card to follow just that device, then `i` to isolate its processes. The process table reports host RSS in GiB.
+
+On a small console the table takes priority over history. Enlarge the window for more columns and charts, press `c` for a compact list or `a` to restore automatic layout. Press `2` for detailed trends.
+
 ## Install
 
 Choose one method. The Linux executables are statically linked. Select the download matching the host CPU, regardless of accelerator model. The project hosts its own package indexes on GitHub Pages.
 
-If GitHub is slow, use the [direct downloads and third-party GH-Proxy links](https://xuji.me/xxtop/#binary) for v0.1.0. The standalone command tries the project domain first. It checks a pinned SHA-256 on both routes before installing. The yum, apt and pip project repositories use `xuji.me` directly. To switch a previous yum installation, upgrade the `xxtop-release` configuration package from 1-1 to [1-2](https://xuji.me/xxtop/#yum).
+If GitHub is slow, use the [direct downloads and third-party GH-Proxy links](https://xuji.me/xxtop/#binary) for v0.2.0. The standalone command tries the project domain first. It checks a pinned SHA-256 on both routes before installing. The yum, apt and pip project repositories use `xuji.me` directly. To switch a previous yum installation, upgrade the `xxtop-release` configuration package from 1-1 to [1-2](https://xuji.me/xxtop/#yum).
 
 - **Standalone** — download [x86_64](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-amd64) or [aarch64](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-arm64), [checksums](https://github.com/xujipm/xxtop/releases/latest/download/SHA256SUMS), [signature](https://github.com/xujipm/xxtop/releases/latest/download/SHA256SUMS.asc) and [public key](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-key.asc) from the same release. Verify as shown in the [installation guide](docs/install.md), then run `sudo install -Dm755 xxtop-linux-amd64 /usr/local/bin/xxtop` on x86_64. Use `xxtop-linux-arm64` on aarch64. For a personal install, use `$HOME/.local/bin/xxtop` and include that directory in `PATH`.
 - **yum / dnf** — [add the signed repository](https://xuji.me/xxtop/#yum) once, then `sudo yum install xxtop`.

@@ -27,6 +27,8 @@ def check(ok, label):
 
 def downloads(site, dist, version, key):
     """Verify the versioned fallback against the original signed release."""
+    check((site / "overview.png").read_bytes() == (ROOT / "docs/images/hy-overview-zh.png").read_bytes(),
+          "terminal preview")
     base = f"releases/v{version}"
     folder = site / base
     manifest = folder / "SHA256SUMS"

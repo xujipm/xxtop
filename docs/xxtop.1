@@ -1,4 +1,4 @@
-.TH XXTOP 1 "2026-12-31" "xxtop 0.1.0" "User Commands"
+.TH XXTOP 1 "2026-12-31" "xxtop 0.2.0" "User Commands"
 .SH NAME
 xxtop \- read-only monitor for Hygon, Ascend, NVIDIA and AMD accelerators
 .SH SYNOPSIS
@@ -105,10 +105,22 @@ Disable color, use ASCII charts, or disable mouse reporting.
 .TP
 .BR \-\-version ", " \-\-help ", " \-\-licenses
 Show version, usage or license notices.
+.SH OVERVIEW
+The header includes driver, toolkit, management tool and kernel versions.
+The device table uses separate meters for compute utilization and memory.
+Avg is the mean of available utilization readings. The fraction after Avg,
+if present, shows how many devices reported it. VRAM usage is the sum
+of used memory divided by the sum of capacities. Power is summed and Peak
+is the highest reported temperature. Missing totals display as two dashes.
+.PP
+The overview shows up to 300 samples on a time-ordered plot when space
+permits. Press d for the selected device's history. Only the demo preloads
+synthetic history. The process column RSS GiB shows host memory.
 .SH KEYS
 1 overview, 2 history, 3 tree, 4 users, 5 system. Tab cycles views.
 Up and Down select rows. d toggles device focus. i isolates a card.
 Enter opens details. Esc returns or clears filters.
+a selects automatic layout, c compact, f full.
 Space marks a PID across its cards. v toggles marked only.
 Marks are local and do not modify jobs.
 s searches. o selects a sort field. Slash reverses order.

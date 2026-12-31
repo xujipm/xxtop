@@ -20,6 +20,7 @@ def stage(root, packages):
     # Start from a fresh checkout of the previous public tree to retain older versions.
     for path in ("xxtop.list", "xxtop.repo", "key.asc", "index.html"):
         shutil.copyfile(HERE / path, root / path)
+    shutil.copyfile(HERE.parent / "docs/images/hy-overview-zh.png", root / "overview.png")
     (root / ".nojekyll").touch()
     for file in packages.iterdir():
         if not file.is_file():

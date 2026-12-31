@@ -92,15 +92,65 @@ pub struct UserStats {
     pub cpu: Metric,
     pub rss: Metric,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct Point {
+    pub time_ms: u64,
     pub util: Metric,
     pub vram: Metric,
     pub power: Metric,
     pub temp: Metric,
 }
+#[derive(Clone, Copy, Default)]
+pub struct Summary {
+    pub point: Point,
+    pub used: Metric,
+    pub total: Metric,
+    pub active_readings: usize,
+}
+impl Summary {
+    fn from_devices(devices: &[Device], time_ms: u64) -> Self {
+        if devices.is_empty() {
+            return Self::default();
+        }
+        // A sum over only the readable cards would understate node usage.
+        let used = devices.iter().map(|d| d.vram_used_mib).sum::<Metric>();
+        let total = devices.iter().map(|d| d.vram_total_mib).sum::<Metric>();
+        let power = devices.iter().map(|d| d.power_w).sum::<Metric>();
+        let temp = devices.iter().filter_map(|d| d.temp_c).reduce(f64::max);
+        let active_readings = devices.iter().filter(|d| d.util_pct.is_some()).count();
+        let util = (active_readings > 0).then(|| {
+            devices.iter().filter_map(|d| d.util_pct).sum::<f64>() / active_readings as f64
+        });
+        let vram = ratio(used, total).or_else(|| {
+            if devices.len() == 1 {
+                devices[0].vram_pct
+            } else {
+                None
+            }
+        });
+        Self {
+            point: Point {
+                time_ms,
+                util,
+                vram,
+                power,
+                temp,
+            },
+            used,
+            total,
+            active_readings,
+        }
+    }
+}
+
 pub type Trace = VecDeque<Point>;
 pub const HISTORY: usize = 300;
+fn push_point(trace: &mut Trace, point: Point) {
+    if trace.len() == HISTORY {
+        trace.pop_front();
+    }
+    trace.push_back(point)
+}
 pub struct App {
     pub frame: Frame,
     pub view: View,
@@ -136,6 +186,8 @@ pub struct App {
     pub card_page: usize,
     pub hits: Vec<(usize, usize, usize, Hit)>,
     pub history: HashMap<String, Trace>,
+    pub summary: Summary,
+    pub overall: Trace,
 }
 impl App {
     pub fn new(o: &Options) -> Self {
@@ -174,6 +226,8 @@ impl App {
             card_page: 8,
             hits: Vec::new(),
             history: HashMap::new(),
+            summary: Summary::default(),
+            overall: Trace::default(),
         }
     }
     pub fn tr<'a>(&self, zh: &'a str, en: &'a str) -> &'a str {
@@ -203,25 +257,43 @@ impl App {
     pub fn marked(&self, p: &Process) -> bool {
         self.marks.contains(&p.key())
     }
-    pub fn load_demo_history(&mut self, node: Option<Vendor>) {
-        for f in crate::demo::past(HISTORY - 1, node) {
-            self.record(&f.devices);
+    pub fn load_demo_history(&mut self, opts: &Options) {
+        let now = now_ms();
+        for (index, mut f) in crate::demo::past(HISTORY - 1, opts.demo_node()).enumerate() {
+            f.devices.retain(|d| {
+                opts.allowed(d.vendor)
+                    && (opts.devices.is_empty() || opts.devices.iter().any(|s| s.matches(d)))
+            });
+            let elapsed = (HISTORY - 1 - index) as u64 * opts.interval.as_millis() as u64;
+            self.record(&f.devices, now.saturating_sub(elapsed));
         }
     }
-    fn record(&mut self, devices: &[Device]) {
+    fn record(&mut self, devices: &[Device], time_ms: u64) {
+        // A change in visible devices changes the denominator of the node's
+        // curves. Keep individual card traces for the cards that remain.
+        let current: BTreeSet<_> = devices.iter().map(Device::identity).collect();
+        if self.history.len() != current.len()
+            || self.history.keys().any(|key| !current.contains(key))
+        {
+            self.overall.clear();
+            self.history.retain(|key, _| current.contains(key));
+        }
+        self.summary = Summary::from_devices(devices, time_ms);
+        push_point(&mut self.overall, self.summary.point);
         for d in devices {
             let trace = self.history.entry(d.identity()).or_default();
-            if trace.len() == HISTORY {
-                trace.pop_front();
-            }
-            trace.push_back(Point {
-                util: d.util_pct,
-                vram: d
-                    .vram_pct
-                    .or_else(|| ratio(d.vram_used_mib, d.vram_total_mib)),
-                power: d.power_w,
-                temp: d.temp_c,
-            });
+            push_point(
+                trace,
+                Point {
+                    time_ms,
+                    util: d.util_pct,
+                    vram: d
+                        .vram_pct
+                        .or_else(|| ratio(d.vram_used_mib, d.vram_total_mib)),
+                    power: d.power_w,
+                    temp: d.temp_c,
+                },
+            );
         }
     }
     pub fn accept(&mut self, f: Frame) {
@@ -236,9 +308,7 @@ impl App {
         if self.marks.is_empty() {
             self.marked_only = false
         }
-        let current: BTreeSet<_> = f.devices.iter().map(Device::identity).collect();
-        self.history.retain(|key, _| current.contains(key));
-        self.record(&f.devices);
+        self.record(&f.devices, f.time_unix_ms);
         self.stale = None;
         self.selected_card = device
             .and_then(|id| f.devices.iter().position(|d| d.identity() == id))

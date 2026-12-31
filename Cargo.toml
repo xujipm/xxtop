@@ -1,6 +1,6 @@
 [package]
 name = "xxtop"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Read-only, multi-vendor Linux accelerator monitor for Hygon, Huawei Ascend, NVIDIA and AMD"
 repository = "https://github.com/xujipm/xxtop"
