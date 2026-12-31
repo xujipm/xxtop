@@ -1,0 +1,34 @@
+Package: xxtop
+Version: 0.1.0-1
+Architecture: arm64
+Maintainer: xxtop maintainers <3202911+xujipm@users.noreply.github.com>
+Installed-Size: 3136
+Filename: pool/main/x/xxtop/xxtop_0.1.0-1_arm64.deb
+Size: 1018180
+MD5sum: ccc76cf2c9361b631c40106c85c79345
+SHA1: 38631507c7b01b658ede8984aa88e1aaf3a75d7d
+SHA256: 777a43fa066ccdf14d703ed7cb7c372719538cc6ecf32cf385c6e37fbd35c910
+Section: admin
+Priority: optional
+Homepage: https://github.com/xujipm/xxtop
+Description: Read-only terminal monitor for GPUs, DCUs and NPUs
+ Interactive card and process views, resource history and offline replay.
+ No daemon, device management operations or bundled hardware driver.
+
+Package: xxtop
+Version: 0.2.0-1
+Architecture: arm64
+Maintainer: xxtop maintainers <3202911+xujipm@users.noreply.github.com>
+Installed-Size: 3163
+Filename: pool/main/x/xxtop/xxtop_0.2.0-1_arm64.deb
+Size: 1035380
+MD5sum: 00fd02e050914ea67a304b6d86833c7e
+SHA1: 625cc47d68ec7e888575ab03b68bd1b259e5a970
+SHA256: 9ae9def2dad80355a2d69ed8941bb1d371eb26e31c8e38e57425588b9fd697cf
+Section: admin
+Priority: optional
+Homepage: https://github.com/xujipm/xxtop
+Description: Read-only terminal monitor for GPUs, DCUs and NPUs
+ Interactive card and process views, resource history and offline replay.
+ No daemon, device management operations or bundled hardware driver.
+

@@ -65,14 +65,14 @@ footer{border-top:1px solid var(--line);padding-top:24px}
 </header>
 <main>
 <section id="binary">
-<div class="bar"><h2>下载 v0.1.0</h2><a href="https://github.com/xujipm/xxtop/releases/tag/v0.1.0">GitHub 原版 ↗</a></div>
+<div class="bar"><h2>下载 v0.2.0</h2><a href="https://github.com/xujipm/xxtop/releases/tag/v0.2.0">GitHub 原版 ↗</a></div>
 <p>先运行 <code>uname -m</code>。优先使用项目直连，访问不畅时可选第三方 GH-Proxy。内网节点可在外部下载离线包后传入。</p>
 <div class="downloads">
-<div><strong>x86_64</strong><small>amd64 · 3.6 MiB</small><a href="releases/v0.1.0/xxtop-linux-amd64" download aria-label="直连下载 x86_64">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-amd64" aria-label="通过 GH-Proxy 下载 x86_64">GH-Proxy ↓</a></div>
-<div><strong>aarch64</strong><small>arm64 · 3.0 MiB</small><a href="releases/v0.1.0/xxtop-linux-arm64" download aria-label="直连下载 ARM64">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-arm64" aria-label="通过 GH-Proxy 下载 ARM64">GH-Proxy ↓</a></div>
-<div><strong>离线包</strong><small>双架构 · 5.0 MiB</small><a href="releases/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz" download aria-label="直连下载离线包">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz" aria-label="通过 GH-Proxy 下载离线包">GH-Proxy ↓</a></div>
+<div><strong>x86_64</strong><small>amd64 · 3.7 MiB</small><a href="releases/v0.2.0/xxtop-linux-amd64" download aria-label="直连下载 x86_64">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-linux-amd64" aria-label="通过 GH-Proxy 下载 x86_64">GH-Proxy ↓</a></div>
+<div><strong>aarch64</strong><small>arm64 · 3.0 MiB</small><a href="releases/v0.2.0/xxtop-linux-arm64" download aria-label="直连下载 ARM64">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-linux-arm64" aria-label="通过 GH-Proxy 下载 ARM64">GH-Proxy ↓</a></div>
+<div><strong>离线包</strong><small>双架构 · 6.1 MiB</small><a href="releases/v0.2.0/xxtop-v0.2.0-linux-offline.tar.gz" download aria-label="直连下载离线包">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-v0.2.0-linux-offline.tar.gz" aria-label="通过 GH-Proxy 下载离线包">GH-Proxy ↓</a></div>
 </div>
-<div class="bar"><a href="releases/v0.1.0/SHA256SUMS" download>SHA256SUMS</a><a href="releases/v0.1.0/SHA256SUMS.asc" download>签名</a><a href="releases/v0.1.0/xxtop-key.asc" download>公钥</a><a href="releases/v0.1.0/xxtop-v0.1.0-source.zip" download>源码 ZIP</a></div>
+<div class="bar"><a href="releases/v0.2.0/SHA256SUMS" download>SHA256SUMS</a><a href="releases/v0.2.0/SHA256SUMS.asc" download>签名</a><a href="releases/v0.2.0/xxtop-key.asc" download>公钥</a><a href="releases/v0.2.0/xxtop-v0.2.0-source.zip" download>源码 ZIP</a></div>
 <details id="auto">
 <summary>复制单文件安装命令 · 自动选架构、切换下载地址并校验</summary>
 <div class="bar"><strong>Linux · sh</strong></div>
@@ -80,8 +80,8 @@ footer{border-top:1px solid var(--line);padding-top:24px}
 <pre><code>(
   set -eu
   case "$(uname -m)" in
-    x86_64)  arch=amd64; sha=fa6b40693343405a1f381757f9ad599b0385909ba206c9c5724b207ac5e1c97e ;;
-    aarch64|arm64) arch=arm64; sha=a84bab361e5e138df6d30d1bde8e8d1c489b994dd70fb6d5549fc35be65a2c50 ;;
+    x86_64)  arch=amd64; sha=6487064cdf86522d63953977965e5a17af903810e6ddf039a9f72abcb3b2ed29 ;;
+    aarch64|arm64) arch=arm64; sha=4126e36c190504fb53e26b3d0c025710fd59e090a99e8647113672deccb8acc1 ;;
     *) echo '仅支持 Linux x86_64 和 ARM64' &gt;&amp;2; exit 1 ;;
   esac
   test "$(uname -s)" = Linux || { echo '请在 Linux 服务器上运行' &gt;&amp;2; exit 1; }
@@ -92,8 +92,8 @@ footer{border-top:1px solid var(--line);padding-top:24px}
       "$1/xxtop-linux-$arch" -o "$tmp" &amp;&amp;
     printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
   }
-  fetch_xxtop https://xuji.me/xxtop/releases/v0.1.0 ||
-    fetch_xxtop https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0 ||
+  fetch_xxtop https://xuji.me/xxtop/releases/v0.2.0 ||
+    fetch_xxtop https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0 ||
     exit 1
   if [ "$(id -u)" = 0 ]; then bin=/usr/local/bin; else bin="$HOME/.local/bin"; fi
   install -Dm755 "$tmp" "$bin/xxtop"
@@ -101,7 +101,7 @@ footer{border-top:1px solid var(--line);padding-top:24px}
   echo "运行 $bin/xxtop"
 )</code></pre>
 </details>
-<aside>执行 <code>xxtop --version</code> 核对版本，运行 <code>xxtop --demo --vendor hygon --lang zh</code> 体验海光八卡模拟数据。使用包管理器安装时，root 用户可省略下面的 <code>sudo</code>。</aside>
+<aside>执行 <code>xxtop --version</code> 核对版本。<a href="overview.png">查看八卡终端实拍</a>，或运行 <code>xxtop --demo --vendor hygon --lang zh</code> 体验模拟数据。按 <code>d</code> 查看单卡趋势，按 <code>c</code> 进入紧凑模式。使用包管理器安装时，root 用户可省略下面的 <code>sudo</code>。</aside>
 </section>
 <section id="yum">
 <div class="bar"><h2>yum / dnf</h2></div>
