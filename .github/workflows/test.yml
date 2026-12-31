@@ -1,0 +1,53 @@
+name: Linux checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+    name: Linux / ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    env:
+      TARGET: ${{ matrix.target }}
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy --target "$TARGET"
+          rustup override set 1.101.0
+          rustc -Vv
+      - name: Format, test and lint
+        run: |
+          cargo fmt --check
+          cargo test --locked
+          cargo clippy --locked --all-targets -- -D warnings
+          python3 scripts/notices.py --check
+      - name: Build static executable
+        run: |
+          cargo build --release --locked --target "$TARGET"
+          file "target/$TARGET/release/xxtop"
+      - name: Exercise vendor queries and terminal restoration
+        run: |
+          exe="target/$TARGET/release/xxtop"
+          "$exe" --version
+          "$exe" --demo --vendor hygon --once
+          python3 scripts/probe_smoke.py "$exe"
+          python3 scripts/terminal_smoke.py "$exe"

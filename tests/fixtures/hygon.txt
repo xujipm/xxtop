@@ -1,0 +1,22 @@
+hy-smi Version: 1.19.0
+Driver Version: 6.3.31-V1.5.3
+HCU[3] : Card Series: BW101
+HCU[3] : PCI Bus: 0000:1d:00.0 --> OAM ID: 3
+HCU[3] : HCU use (%): 84
+HCU[3] : Temperature (Sensor edge) (C): 56.0
+HCU[3] : Average Graphics Package Power (W): 224.0
+HCU[3] : vram Total Memory (MiB): 65520
+HCU[3] : vram Total Used Memory (MiB): 32560
+HCU[3] : SMC Firmware Version: 00.04.06.00
+HCU[3] : VBIOS version: 6.312.002400Q.984889
+HCU[0] : Card Series: BW101
+HCU[0] : PCI Bus: 0000:23:00.0
+HCU[0] : HCU use (%): 67.5
+HCU[0] : vram Total Memory (B): 68719476736
+HCU[0] : vram Total Used Memory (B): 17179869184
+PID: 240076
+  HCU Index: [3, 0]
+  VRAM USED(MiB): 16384
+PID: 240077
+  HCU Index: [3]
+  VRAM USED(MiB): 2048

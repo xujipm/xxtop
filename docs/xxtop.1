@@ -1,0 +1,132 @@
+.TH XXTOP 1 "2026-12-31" "xxtop 0.1.0" "User Commands"
+.SH NAME
+xxtop \- read-only monitor for Hygon, Ascend, NVIDIA and AMD accelerators
+.SH SYNOPSIS
+.B xxtop
+.RI [ options ]
+.SH DESCRIPTION
+With a terminal on stdin and stdout, xxtop opens an interactive alternate
+screen. Piped output defaults to one text snapshot. Reads Linux kernel
+counters and fixed vendor reporting commands as the current user.
+No daemon, network listener, device configuration or task signaling.
+.PP
+A process using several cards has one row per PID and device.
+PID MiB is its memory on that device. Card memory and CARD% are whole-device
+readings. For Ascend, a device is the reported NPU and chip pair.
+SHARE% is PID MiB divided by total device memory.
+Host CPU and RSS repeat across card rows. A missing reading appears as
+.BR \-\- .
+If only an aggregate is available, open the PID with Enter to see it.
+.SH OPTIONS
+.TP
+.BR \-1 ", " \-\-once
+Print one text snapshot.
+.TP
+.BR \-i " " \fIseconds\fP ", " \-\-interval " " \fIseconds\fP
+Delay between completed samples and the next query.
+Range 1 through 60 seconds, default 1.
+.TP
+.BI \-\-timeout " duration"
+Shared time budget for vendor queries, default 5s. Accepts 100ms to 60s.
+.TP
+.BI \-\-vendor " list"
+Comma-separated hygon, ascend, nvidia, amd.
+.TP
+.BI \-\-backend " name"
+auto (default), sysfs, hy-smi, npu-smi or nvidia-smi. sysfs only reads
+Hygon and AMD kernel interfaces and never starts vendor tools.
+.TP
+.BR \-\-hy\-smi\-path ", " \-\-npu\-smi\-path ", " \-\-nvidia\-smi\-path " " \fIpath\fP
+Absolute path to a trusted vendor tool.
+.TP
+.BR \-d ", " \-\-devices " " \fIlist\fP
+Select devices, for example HY:0,NP:2.1,NV:0-3,AMD:9.
+An unqualified index selects matching devices of every enabled vendor.
+Inspect ID sources in the System view. DRM numbers can differ from tool numbers.
+.TP
+.BI \-\-pid " list"
+Show only the specified comma-separated process IDs.
+.TP
+.BR \-u ", " \-\-user " " \fIuser\fP
+Select a username or numeric UID.
+.TP
+.BI \-\-filter " pattern"
+Case-insensitive substring match on PID, device ID, user or command.
+.TP
+.BI \-\-sort " field"
+vram (default), util, cpu, rss, time, device, user or pid.
+Interactive vram and util sort by per-card allocation and device load.
+Snapshot output groups each PID with its total memory and busiest device.
+.TP
+.B \-\-reverse
+Reverse the initial sort order.
+.TP
+.B \-\-no\-processes
+Skip separate process queries, per-PID procfs reads and KFD accounting.
+.TP
+.B \-\-args
+Read and display command arguments. They may contain secrets.
+.TP
+.B \-\-readonly
+Accepted for compatibility. All collection is read-only.
+.TP
+.B \-\-json
+Print a complete xxtop/v1 JSON object per line.
+.TP
+.B \-\-watch
+Repeat text or JSON until interrupted.
+.TP
+.BI \-\-count " N"
+Print up to N samples, stopping at the end of a replay.
+.TP
+.B \-\-prometheus
+Emit a single Prometheus text snapshot to stdout.
+.TP
+.B \-\-doctor
+Report paths, versions, device IDs, missing metrics and warnings.
+.TP
+.B \-\-demo
+Synthetic data and history. No hardware probes.
+Specify a single vendor to simulate eight devices from that vendor.
+.TP
+.BI \-\-replay " file"
+Read newline-delimited xxtop/v1 or hcutop/v1 snapshots, or a supported
+plain management-tool report. Raw reports and individual records are
+limited to 16 MiB. No hardware probes.
+.TP
+.BI \-\-layout " layout"
+auto, compact or full.
+.TP
+.BI \-\-lang " locale"
+auto (default), zh or en.
+.TP
+.BR \-\-no\-color ", " \-\-ascii ", " \-\-no\-mouse
+Disable color, use ASCII charts, or disable mouse reporting.
+.TP
+.BR \-\-version ", " \-\-help ", " \-\-licenses
+Show version, usage or license notices.
+.SH KEYS
+1 overview, 2 history, 3 tree, 4 users, 5 system. Tab cycles views.
+Up and Down select rows. d toggles device focus. i isolates a card.
+Enter opens details. Esc returns or clears filters.
+Space marks a PID across its cards. v toggles marked only.
+Marks are local and do not modify jobs.
+s searches. o selects a sort field. Slash reverses order.
+p pauses sampling. Plus and minus change the interval.
+r or F5 redraws cached data. Question mark shows all keys.
+q or Ctrl+C restores the terminal and quits.
+.SH ENVIRONMENT
+Set NO_COLOR to disable color. The trusted PATH and conventional system
+directories are checked for management tools. Toolkit detection uses
+DTK_HOME, HYHAL_HOME, ASCEND_HOME_PATH, CUDA_HOME, ROCM_PATH and local files.
+.SH LIMITATIONS
+Use an ordinary account. Collection consumes some CPU and may query vendor
+drivers. A detected inactive device suppresses the associated management
+queries. An unknown power state is not a guarantee of inactivity.
+CUDA max is a driver compatibility level.
+It does not identify the installed toolkit.
+.SH EXIT STATUS
+0 for success, 1 for a collection or output error and 2 for invalid arguments.
+.SH SEE ALSO
+.BR top (1),
+.BR nvidia\-smi (1)
