@@ -2,7 +2,7 @@
 
 Find out which process uses each accelerator and how much memory is left on that card. A Linux terminal monitor written in Rust for Hygon DCUs, Huawei Ascend NPUs, NVIDIA GPUs and AMD GPUs.
 
-[中文](README.md) · [Releases](https://github.com/xujipm/xxtop/releases/latest) · [Project package repositories](https://xujipm.github.io/xxtop/) · [Manual](docs/xxtop.1) · [Compatibility](docs/compatibility.md)
+[中文](README.md) · [Releases](https://github.com/xujipm/xxtop/releases/latest) · [Project package repositories](https://xuji.me/xxtop/) · [Manual](docs/xxtop.1) · [Compatibility](docs/compatibility.md)
 
 ![An eight-card Hygon demo, with a single PID selected on two cards.](docs/images/hy-overview-en.png)
 
@@ -12,10 +12,12 @@ The screenshot uses synthetic data from `xxtop --demo --vendor hygon --sort pid 
 
 Choose one method. The Linux executables are statically linked. Select the download matching the host CPU, regardless of accelerator model. The project hosts its own package indexes on GitHub Pages.
 
+If GitHub is slow, use the [direct downloads and third-party GH-Proxy links](https://xuji.me/xxtop/#binary) for v0.1.0. The standalone command tries the project domain first. It checks a pinned SHA-256 on both routes before installing. The yum, apt and pip project repositories use `xuji.me` directly. To switch a previous yum installation, upgrade the `xxtop-release` configuration package from 1-1 to [1-2](https://xuji.me/xxtop/#yum).
+
 - **Standalone** — download [x86_64](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-amd64) or [aarch64](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-arm64), [checksums](https://github.com/xujipm/xxtop/releases/latest/download/SHA256SUMS), [signature](https://github.com/xujipm/xxtop/releases/latest/download/SHA256SUMS.asc) and [public key](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-key.asc) from the same release. Verify as shown in the [installation guide](docs/install.md), then run `sudo install -Dm755 xxtop-linux-amd64 /usr/local/bin/xxtop` on x86_64. Use `xxtop-linux-arm64` on aarch64. For a personal install, use `$HOME/.local/bin/xxtop` and include that directory in `PATH`.
-- **yum / dnf** — [add the signed repository](https://xujipm.github.io/xxtop/#yum) once, then `sudo yum install xxtop`.
-- **apt** — [install the scoped key and source list](https://xujipm.github.io/xxtop/#apt), then `sudo apt update && sudo apt install xxtop`.
-- **pip** — in a Linux Python 3 virtual environment, run `python3 -m pip install --upgrade --index-url https://xujipm.github.io/xxtop/simple/ xxtop`.
+- **yum / dnf** — [add the signed repository](https://xuji.me/xxtop/#yum) once, then `sudo yum install xxtop`.
+- **apt** — [install the scoped key and source list](https://xuji.me/xxtop/#apt), then `sudo apt update && sudo apt install xxtop`.
+- **pip** — in a Linux Python 3 virtual environment, run `python3 -m pip install --upgrade --index-url https://xuji.me/xxtop/simple/ xxtop`.
 
 Repository key fingerprint `82FD 076A C41B 702E 52C4 0AB3 F87C D334 D648 C48D`.
 

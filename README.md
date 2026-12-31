@@ -2,7 +2,7 @@
 
 **一眼看清哪个进程用了哪张卡，以及每张卡还剩多少资源。** 用 Rust 编写的 Linux 终端监控工具，支持海光 DCU、华为昇腾 NPU、NVIDIA 和 AMD GPU。默认每轮采集后等待 1 秒，普通用户即可运行。
 
-[English](README.en.md) · [下载](https://github.com/xujipm/xxtop/releases/latest) · [yum / apt / pip](https://xujipm.github.io/xxtop/) · [离线安装](docs/install.md) · [兼容性与测试](docs/compatibility.md)
+[English](README.en.md) · [直连与 GH-Proxy 下载](https://xuji.me/xxtop/#binary) · [GitHub Releases](https://github.com/xujipm/xxtop/releases/latest) · [yum / apt / pip](https://xuji.me/xxtop/#yum) · [安装指南](docs/install.md) · [兼容性与测试](docs/compatibility.md)
 
 ![海光八卡演示，同一个 PID 在不同设备上分行显示。数据为模拟值。](docs/images/hy-overview-zh.png)
 
@@ -25,20 +25,30 @@ xxtop --doctor             # 核对数据来源、版本、编号、缺失指标
 
 ## 安装
 
+GitHub 访问慢时，打开[项目下载页](https://xuji.me/xxtop/#binary)即可复制自动选架构和校验的安装命令。也可按 `uname -m` 选择以下 v0.1.0 文件。
+
+| Linux 文件 | 项目直连 | 第三方转发 |
+| --- | --- | --- |
+| x86_64 / amd64 | [直连下载](https://xuji.me/xxtop/releases/v0.1.0/xxtop-linux-amd64) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-amd64) |
+| aarch64 / arm64 | [直连下载](https://xuji.me/xxtop/releases/v0.1.0/xxtop-linux-arm64) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-arm64) |
+| 双架构离线包 | [直连下载](https://xuji.me/xxtop/releases/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz) | [GH-Proxy](https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz) |
+
+手动下载后先[校验签名和 SHA-256](docs/install.md#离线与单文件)。yum、apt、pip 的项目源支持域名直连，使用时无需加代理前缀。
+
 | 方式 | 适用环境 |
 | --- | --- |
 | [x86_64 单文件](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-amd64) · [ARM64 单文件](https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-arm64) | 无需安装 Rust、Python 或额外监控服务。按 `uname -m` 选择主机 CPU 架构。 |
-| [yum / dnf](https://xujipm.github.io/xxtop/#yum) | 首次配置项目源后可直接执行 `sudo yum install xxtop`。 |
-| [apt](https://xujipm.github.io/xxtop/#apt) | 添加项目公钥和源后运行 `sudo apt update && sudo apt install xxtop`。 |
-| [pip 项目源](https://xujipm.github.io/xxtop/#pip) | 在 Python 3 虚拟环境执行 `python3 -m pip install --upgrade --index-url https://xujipm.github.io/xxtop/simple/ xxtop`。 |
+| [yum / dnf](https://xuji.me/xxtop/#yum) | 首次配置项目源后可直接执行 `sudo yum install xxtop`。 |
+| [apt](https://xuji.me/xxtop/#apt) | 添加项目公钥和源后运行 `sudo apt update && sudo apt install xxtop`。 |
+| [pip 项目源](https://xuji.me/xxtop/#pip) | 在 Python 3 虚拟环境执行 `python3 -m pip install --upgrade --index-url https://xuji.me/xxtop/simple/ xxtop`。 |
 
 ### yum 首次安装
 
-以下命令校验源配置包，并将这次安装限定在 xxtop 项目源。已是 root 可省略 `sudo`。仓库由本项目在 GitHub Pages 托管，需要单独添加。
+以下命令适用于首次添加项目源，或将旧配置包 `xxtop-release-1-1` 更新为直连版 `1-2`。已是 root 可省略 `sudo`。项目源需单独添加，更新配置包无需重装驱动。
 
 ```sh
-curl -fSL https://xujipm.github.io/xxtop/yum/xxtop-release-1-1.noarch.rpm -o xxtop-release.rpm &&
-echo '548323e734608324bfdf25eb6d5bf433fd1356da6f141a505715b1b7d802061a  xxtop-release.rpm' | sha256sum -c - &&
+curl -fSL https://xuji.me/xxtop/yum/xxtop-release-1-2.noarch.rpm -o xxtop-release.rpm &&
+echo 'e39d3635ae24f644a49932880ce83ad60ef703527dec371dfc27b6c246dc05f8  xxtop-release.rpm' | sha256sum -c - &&
 sudo rpm -Uvh ./xxtop-release.rpm &&
 sudo yum --disablerepo='*' --enablerepo=xxtop install -y xxtop
 ```

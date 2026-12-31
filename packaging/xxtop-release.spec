@@ -2,7 +2,7 @@
 %global _binary_payload w6.xzdio
 Name: xxtop-release
 Version: 1
-Release: 1
+Release: 2
 Summary: Signed repository configuration for xxtop
 URL: https://github.com/xujipm/xxtop
 License: MIT

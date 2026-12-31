@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="在海光、昇腾、NVIDIA 与 AMD Linux 服务器上安装 xxtop，按进程和卡查看显存与负载。">
 <title>xxtop · Linux 安装源</title>
 <style>
@@ -29,6 +30,26 @@ pre{background:var(--panel);padding:19px;white-space:pre-wrap;overflow-wrap:anyw
 pre code{color:var(--fg)}
 button{background:none;color:var(--accent);border:1px solid #41645f;cursor:pointer;font-weight:600;border-radius:6px;padding:6px 14px;margin-left:auto}
 button:hover{background:#183835}
+.downloads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+.downloads div{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:14px 18px}
+.downloads strong,.downloads small{display:block}
+.downloads small{color:var(--muted);margin-bottom:9px}
+.downloads a{display:inline-block;font-size:15px;margin-right:14px;font-weight:600}
+.downloads a+a{color:var(--sky);font-weight:500}
+details{margin-top:16px}
+summary{color:var(--accent);font-weight:600;cursor:pointer}
+details .bar{margin-top:12px}
+@media(max-width:760px){
+  .downloads{grid-template-columns:1fr}
+  .downloads div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 16px;padding:12px 14px}
+  .downloads small{margin:0;grid-row:2}
+  .downloads a{margin:0;grid-row:1 / span 2}
+  .downloads a:first-of-type{grid-column:2}
+  .downloads a:last-of-type{grid-column:3}
+  header{padding-top:28px}
+  nav{gap:8px 15px}
+}
+@media(max-width:375px){.downloads div{gap:0 8px}.downloads a{font-size:14px}}
 aside,footer{color:var(--muted);font-size:14px;margin-top:15px}
 .bar{font-size:15px}
 .bar a{color:var(--sky);font-weight:600}
@@ -36,42 +57,75 @@ footer{border-top:1px solid var(--line);padding-top:24px}
 </style>
 </head>
 <body>
-<nav><strong>xxtop</strong><a href="#yum">yum</a><a href="#apt">apt</a><a href="#pip">pip</a><a href="https://github.com/xujipm/xxtop">GitHub ↗</a></nav>
+<nav><strong>xxtop</strong><a href="#binary">下载</a><a href="#yum">yum</a><a href="#apt">apt</a><a href="#pip">pip</a><a href="https://github.com/xujipm/xxtop">GitHub ↗</a></nav>
 <header>
 <h1>在 Linux 上安装 <span>xxtop</span></h1>
-<p>按进程查看每张卡的显存、负载和功耗。支持海光 DCU、华为昇腾 NPU、NVIDIA 和 AMD GPU，提供 x86_64 与 ARM64 两种架构。以下是项目维护的安装源。首次使用 yum 或 apt 请先完成源配置，已是 root 可以省略 sudo。</p>
-<div class="bar"><a href="#yum">RHEL 系列</a><a href="#apt">Debian / Ubuntu</a><a href="#pip">Python 虚拟环境</a><a href="#binary">离线安装</a></div>
+<p>按进程查看每张卡的显存、负载和功耗。支持海光 DCU、华为昇腾 NPU、NVIDIA 和 AMD GPU。请按服务器的 CPU 架构下载，或选择一种包管理器安装。</p>
+<div class="bar"><a href="#yum">RHEL 系列 · yum</a><a href="#apt">Debian / Ubuntu · apt</a><a href="#pip">Python 虚拟环境 · pip</a></div>
 </header>
 <main>
+<section id="binary">
+<div class="bar"><h2>下载 v0.1.0</h2><a href="https://github.com/xujipm/xxtop/releases/tag/v0.1.0">GitHub 原版 ↗</a></div>
+<p>先运行 <code>uname -m</code>。优先使用项目直连，访问不畅时可选第三方 GH-Proxy。内网节点可在外部下载离线包后传入。</p>
+<div class="downloads">
+<div><strong>x86_64</strong><small>amd64 · 3.6 MiB</small><a href="releases/v0.1.0/xxtop-linux-amd64" download aria-label="直连下载 x86_64">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-amd64" aria-label="通过 GH-Proxy 下载 x86_64">GH-Proxy ↓</a></div>
+<div><strong>aarch64</strong><small>arm64 · 3.0 MiB</small><a href="releases/v0.1.0/xxtop-linux-arm64" download aria-label="直连下载 ARM64">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-linux-arm64" aria-label="通过 GH-Proxy 下载 ARM64">GH-Proxy ↓</a></div>
+<div><strong>离线包</strong><small>双架构 · 5.0 MiB</small><a href="releases/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz" download aria-label="直连下载离线包">直连 ↓</a><a href="https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0/xxtop-v0.1.0-linux-offline.tar.gz" aria-label="通过 GH-Proxy 下载离线包">GH-Proxy ↓</a></div>
+</div>
+<div class="bar"><a href="releases/v0.1.0/SHA256SUMS" download>SHA256SUMS</a><a href="releases/v0.1.0/SHA256SUMS.asc" download>签名</a><a href="releases/v0.1.0/xxtop-key.asc" download>公钥</a><a href="releases/v0.1.0/xxtop-v0.1.0-source.zip" download>源码 ZIP</a></div>
+<details id="auto">
+<summary>复制单文件安装命令 · 自动选架构、切换下载地址并校验</summary>
+<div class="bar"><strong>Linux · sh</strong></div>
+<p>这段命令先尝试直连，失败时向 GH-Proxy 请求同一个公开附件。校验成功后，root 安装到 <code>/usr/local/bin</code>，普通用户安装到 <code>~/.local/bin</code>。已用包管理器安装的机器请继续用原方式升级。</p>
+<pre><code>(
+  set -eu
+  case "$(uname -m)" in
+    x86_64)  arch=amd64; sha=fa6b40693343405a1f381757f9ad599b0385909ba206c9c5724b207ac5e1c97e ;;
+    aarch64|arm64) arch=arm64; sha=a84bab361e5e138df6d30d1bde8e8d1c489b994dd70fb6d5549fc35be65a2c50 ;;
+    *) echo '仅支持 Linux x86_64 和 ARM64' &gt;&amp;2; exit 1 ;;
+  esac
+  test "$(uname -s)" = Linux || { echo '请在 Linux 服务器上运行' &gt;&amp;2; exit 1; }
+  tmp=$(mktemp)
+  trap 'rm -f "$tmp"' EXIT
+  fetch_xxtop() {
+    curl -q -fSL --proto '=https' --connect-timeout 8 --max-time 120 \
+      "$1/xxtop-linux-$arch" -o "$tmp" &amp;&amp;
+    printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
+  }
+  fetch_xxtop https://xuji.me/xxtop/releases/v0.1.0 ||
+    fetch_xxtop https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.1.0 ||
+    exit 1
+  if [ "$(id -u)" = 0 ]; then bin=/usr/local/bin; else bin="$HOME/.local/bin"; fi
+  install -Dm755 "$tmp" "$bin/xxtop"
+  "$bin/xxtop" --version
+  echo "运行 $bin/xxtop"
+)</code></pre>
+</details>
+<aside>执行 <code>xxtop --version</code> 核对版本，运行 <code>xxtop --demo --vendor hygon --lang zh</code> 体验海光八卡模拟数据。使用包管理器安装时，root 用户可省略下面的 <code>sudo</code>。</aside>
+</section>
 <section id="yum">
 <div class="bar"><h2>yum / dnf</h2></div>
-<p>首次安装会校验并导入 <a href="yum/xxtop-release-1-1.noarch.rpm">xxtop-release</a> 源配置包，再从签名仓库安装程序。该源只提供 xxtop。</p>
-<pre><code>curl -fSL https://xujipm.github.io/xxtop/yum/xxtop-release-1-1.noarch.rpm -o xxtop-release.rpm &amp;&amp;
-echo '548323e734608324bfdf25eb6d5bf433fd1356da6f141a505715b1b7d802061a  xxtop-release.rpm' | sha256sum -c - &amp;&amp;
+<p>首次添加源或从 <code>1-1</code> 升级时，安装 <a href="yum/xxtop-release-1-2.noarch.rpm">xxtop-release 1-2</a>。配置包和后续软件包均从 <code>xuji.me</code> 直接下载。仓库只提供 xxtop，开启软件包及元数据签名校验。</p>
+<pre><code>curl -fSL https://xuji.me/xxtop/yum/xxtop-release-1-2.noarch.rpm -o xxtop-release.rpm &amp;&amp;
+echo 'e39d3635ae24f644a49932880ce83ad60ef703527dec371dfc27b6c246dc05f8  xxtop-release.rpm' | sha256sum -c - &amp;&amp;
 sudo rpm -Uvh ./xxtop-release.rpm &amp;&amp;
 sudo yum --disablerepo='*' --enablerepo=xxtop install -y xxtop</code></pre>
-<aside>后来只需运行 <code>sudo yum update xxtop</code>。如果之前安装过配置包，可用 <code>yum repolist --enabled | grep xxtop</code> 检查。</aside>
+<aside>后续升级用 <code>sudo yum update xxtop</code>。如果曾手动改过源配置，升级后请检查 <code>/etc/yum.repos.d/xxtop.repo</code> 的 baseurl 和可能生成的 <code>.rpmnew</code> 文件。</aside>
 </section>
 <section id="apt">
 <div class="bar"><h2>apt</h2></div>
 <p>公钥通过 <code>signed-by</code> 仅用于 xxtop 项目源。</p>
-<pre><code>curl -fSL https://xujipm.github.io/xxtop/key.asc -o xxtop.asc &amp;&amp;
+<pre><code>curl -fSL https://xuji.me/xxtop/key.asc -o xxtop.asc &amp;&amp;
 echo 'b7d2703f929ef5a95fe885f6ae2d740f4d417f9cbaa642c12c0b5cd49757db11  xxtop.asc' | sha256sum -c - &amp;&amp;
 sudo install -Dm644 xxtop.asc /etc/apt/keyrings/xxtop.asc &amp;&amp;
-echo 'deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/xxtop.asc] https://xujipm.github.io/xxtop/apt stable main' | sudo tee /etc/apt/sources.list.d/xxtop.list &amp;&amp;
+echo 'deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/xxtop.asc] https://xuji.me/xxtop/apt stable main' | sudo tee /etc/apt/sources.list.d/xxtop.list &amp;&amp;
 sudo apt-get update &amp;&amp;
 sudo apt-get install -y xxtop</code></pre>
 </section>
 <section id="pip">
 <div class="bar"><h2>pip</h2></div>
 <p>在已激活的 Python 3 虚拟环境里，指定 <a href="simple/xxtop/">项目索引</a> 安装。wheel 直接提供 Linux 版 Rust 可执行文件，无需额外的 Python 运行库。</p>
-<pre><code>python3 -m pip install --upgrade --index-url https://xujipm.github.io/xxtop/simple/ xxtop</code></pre>
-</section>
-<section id="binary">
-<h2>离线安装</h2>
-<p>在有网络的机器上打开 <a href="https://github.com/xujipm/xxtop/releases/latest">GitHub Releases</a>，下载离线包和校验文件。也可以直接下载对应 CPU 架构的程序。</p>
-<div class="bar"><a href="https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-amd64">x86_64 ↓</a><a href="https://github.com/xujipm/xxtop/releases/latest/download/xxtop-linux-arm64">aarch64 ↓</a><a href="https://github.com/xujipm/xxtop/releases/latest/download/SHA256SUMS">SHA256SUMS</a></div>
-<aside>安装完成后，执行 <code>xxtop --version</code> 验证版本。<code>xxtop --demo --lang zh</code> 使用模拟数据，<code>xxtop --doctor</code> 检查真实采集来源。运行监控无需 sudo。</aside>
+<pre><code>python3 -m pip install --upgrade --index-url https://xuji.me/xxtop/simple/ xxtop</code></pre>
 </section>
 </main>
 <footer><a href="key.asc">签名公钥</a>　<code>82FD 076A C41B 702E 52C4 0AB3 F87C D334 D648 C48D</code><br>

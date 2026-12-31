@@ -25,6 +25,36 @@ def check(ok, label):
         raise ValueError(f"verification failed for {label}")
 
 
+def downloads(site, dist, version, key):
+    """Verify the versioned fallback against the original signed release."""
+    base = f"releases/v{version}"
+    folder = site / base
+    manifest = folder / "SHA256SUMS"
+    run("gpgv", "--keyring", key, folder / "SHA256SUMS.asc", manifest)
+    check((folder / "xxtop-key.asc").read_bytes() == PUBLIC.read_bytes(), "release key")
+    signed = set()
+    for line in manifest.read_text().splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  (xxtop[-_][a-zA-Z0-9_.-]+)", line)
+        check(match is not None, "release manifest entry")
+        digest, name = match.groups()
+        path = folder / name
+        check(name not in signed and not path.is_symlink() and
+              hashlib.sha256(path.read_bytes()).hexdigest() == digest, name)
+        signed.add(name)
+    check({p.name for p in folder.iterdir()} == signed | {"SHA256SUMS", "SHA256SUMS.asc"},
+          "unexpected or missing public file")
+    page = (site / "index.html").read_text()
+    proxy = f"https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v{version}"
+    for name in ("xxtop-linux-amd64", "xxtop-linux-arm64", f"xxtop-v{version}-linux-offline.tar.gz"):
+        check(name in signed and f'href="{base}/{name}"' in page and
+              f'href="{proxy}/{name}"' in page, name)
+        if name.startswith("xxtop-linux-"):
+            binary = (dist / name).read_bytes()
+            check((folder / name).read_bytes() == binary and
+                  hashlib.sha256(binary).hexdigest() in page, name)
+    print(f"v{version} direct downloads verified against the signed manifest")
+
+
 def verify(site, dist, tmp):
     version = re.search(r'(?m)^version = "(\d+\.\d+\.\d+)"$',
                         (ROOT / "Cargo.toml").read_text()).group(1)
@@ -33,8 +63,9 @@ def verify(site, dist, tmp):
     key = tmp / "public.gpg"
     db = tmp / "rpmdb"
     run("gpg", "--batch", "--dearmor", "-o", key, PUBLIC)
+    downloads(site, dist, version, key)
     run("rpm", "--dbpath", db, "--import", PUBLIC)
-    release = site / "yum/xxtop-release-1-1.noarch.rpm"
+    release = site / "yum/xxtop-release-1-2.noarch.rpm"
     check(hashlib.sha256(release.read_bytes()).hexdigest() in (site / "index.html").read_text(), release)
     check(re.search(rb"RSA/SHA256 Signature.*: OK", run("rpm", "--dbpath", db, "-Kv", release)), release)
     check(not run("rpm", "--dbpath", db, "-qp", "--scripts", release).strip(), release)
