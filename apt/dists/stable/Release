@@ -1,0 +1,29 @@
+Acquire-By-Hash: yes
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Thu, 31 Dec 2026 02:05:29 +0000
+Description: xxtop Linux packages
+Label: xxtop
+Origin: xxtop
+Suite: stable
+MD5Sum:
+ 58aeee5ff9aa2abc5969cdf8bd2b68ab              656 main/binary-amd64/Packages
+ ca92fda38fa55443f91176df767206e0              470 main/binary-amd64/Packages.gz
+ 7122a4e88203ff39787eed24a9491f8a              656 main/binary-arm64/Packages
+ af46c96c5b6587f4d501b99b8700d886              470 main/binary-arm64/Packages.gz
+SHA1:
+ a57e8de6a6de9f3b674646d4a18ebfe8edc17193              656 main/binary-amd64/Packages
+ 7287ba546ce466233869c7c8341df44c8814cd3f              470 main/binary-amd64/Packages.gz
+ 633b9046e41672231cf7ddfc635908548c437ed1              656 main/binary-arm64/Packages
+ 9264363eceb007d06d7713debeafd6cf04187907              470 main/binary-arm64/Packages.gz
+SHA256:
+ aea24d211870bec600b42fd5946b66e9b152f12989e56c8f911910787ca93a9a              656 main/binary-amd64/Packages
+ a55ecb62ce863455db01c74a718018d96e827c1a50964fcae31957e803cbfeee              470 main/binary-amd64/Packages.gz
+ 5d14f8d8cbdbef44ea4ef2046e3dbe2dc52b31960d76016b7ec1a8fe0acb13cc              656 main/binary-arm64/Packages
+ f48ea32f04c5ea2e407dd262f48f429fcde199da4d0ffe3d515fb81bac788fe4              470 main/binary-arm64/Packages.gz
+SHA512:
+ cc10470625ffdb695d9b946f181f794ab69e43c5e77f6f72e300c350e1313d60ac339b2d625a907e2857670c404f12f2baab7654050ddc51c0023a9f9ff2c0ff              656 main/binary-amd64/Packages
+ 98c32e9487ea35dee9b3a9131d941a12a0af7b26e2771f9ec7beab5159454afc2895072c6face395cf698aa2f8e7b679d42f55834e12039ce54f767b1f30c038              470 main/binary-amd64/Packages.gz
+ bea9a4c567034be6ef412884821ce1c52d9ee9e8d052ff82b2f7cf735fc4e4f46bf3b703897207a20e9122fb93a3745011e379527c3a8005787c60056271f67b              656 main/binary-arm64/Packages
+ de12017c0b5e775005c5021478501449430b7a4b0917b5ff41cad8f05e4d834a64e6d78dcdad99ba6a052395a719e60e619e616fa687bf32c3885925f5e3da55              470 main/binary-arm64/Packages.gz

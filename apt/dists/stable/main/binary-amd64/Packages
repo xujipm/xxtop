@@ -1,0 +1,17 @@
+Package: xxtop
+Version: 0.1.0-1
+Architecture: amd64
+Maintainer: xxtop maintainers <3202911+xujipm@users.noreply.github.com>
+Installed-Size: 3836
+Filename: pool/main/x/xxtop/xxtop_0.1.0-1_amd64.deb
+Size: 1189184
+MD5sum: 3c2450176a88200e07b51ab2bac4758c
+SHA1: 4ebf20a6c5d954584b3fa5e814ab7a35dc827237
+SHA256: 11aa0518e32b3e174df702677152f0f2f0e7f643a88b7454a1cd16aeec0abb13
+Section: admin
+Priority: optional
+Homepage: https://github.com/xujipm/xxtop
+Description: Read-only terminal monitor for GPUs, DCUs and NPUs
+ Interactive card and process views, resource history and offline replay.
+ No daemon, device management operations or bundled hardware driver.
+
