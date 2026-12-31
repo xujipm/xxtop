@@ -4,7 +4,7 @@ The [installation guide](../docs/install.md) covers end users. These instruction
 
 ## Static binaries
 
-Use Rust 1.101.0 for the 0.2.0 build with the locked dependency graph. The repository config selects rust-lld for both musl targets.
+Use Rust 1.101.0 for the 0.2.0 build with the locked dependency graph. The repository config selects rust-lld for both musl targets. Use `scripts/build.sh` to map local source, build and Cargo registry paths to stable prefixes in the release executables.
 
 ```sh
 rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl

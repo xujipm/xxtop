@@ -80,8 +80,8 @@ footer{border-top:1px solid var(--line);padding-top:24px}
 <pre><code>(
   set -eu
   case "$(uname -m)" in
-    x86_64)  arch=amd64; sha=b66d5de859ccd5667cf1179e407247da40c9eae8610da61e1af88f181bd2ffe2 ;;
-    aarch64|arm64) arch=arm64; sha=8cd490caf6e2032c7ba102c3ffe9ede58f177d68f324c1b19243ab6dcd2cd5e9 ;;
+    x86_64)  arch=amd64; sha=6487064cdf86522d63953977965e5a17af903810e6ddf039a9f72abcb3b2ed29 ;;
+    aarch64|arm64) arch=arm64; sha=4126e36c190504fb53e26b3d0c025710fd59e090a99e8647113672deccb8acc1 ;;
     *) echo '仅支持 Linux x86_64 和 ARM64' &gt;&amp;2; exit 1 ;;
   esac
   test "$(uname -s)" = Linux || { echo '请在 Linux 服务器上运行' &gt;&amp;2; exit 1; }

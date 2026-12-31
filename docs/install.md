@@ -16,8 +16,8 @@
 (
   set -eu
   case "$(uname -m)" in
-    x86_64)  arch=amd64; sha=b66d5de859ccd5667cf1179e407247da40c9eae8610da61e1af88f181bd2ffe2 ;;
-    aarch64|arm64) arch=arm64; sha=8cd490caf6e2032c7ba102c3ffe9ede58f177d68f324c1b19243ab6dcd2cd5e9 ;;
+    x86_64)  arch=amd64; sha=6487064cdf86522d63953977965e5a17af903810e6ddf039a9f72abcb3b2ed29 ;;
+    aarch64|arm64) arch=arm64; sha=4126e36c190504fb53e26b3d0c025710fd59e090a99e8647113672deccb8acc1 ;;
     *) echo '仅支持 Linux x86_64 和 ARM64' >&2; exit 1 ;;
   esac
   test "$(uname -s)" = Linux || { echo '请在 Linux 服务器上运行' >&2; exit 1; }
@@ -44,7 +44,7 @@
 
 ```sh
 curl -fSL https://gh-proxy.com/https://github.com/xujipm/xxtop/releases/download/v0.2.0/xxtop-linux-amd64 -o xxtop-linux-amd64 &&
-echo 'b66d5de859ccd5667cf1179e407247da40c9eae8610da61e1af88f181bd2ffe2  xxtop-linux-amd64' | sha256sum -c -
+echo '6487064cdf86522d63953977965e5a17af903810e6ddf039a9f72abcb3b2ed29  xxtop-linux-amd64' | sha256sum -c -
 ```
 
 其他附件可用相同前缀，详见[下载表](../README.md#安装)。转发服务由第三方运营，请只转发公开文件，不要携带令牌、Cookie 或私有仓库凭据。可从项目域名获取[校验清单](https://xuji.me/xxtop/releases/v0.2.0/SHA256SUMS)、[签名](https://xuji.me/xxtop/releases/v0.2.0/SHA256SUMS.asc)与[公钥](https://xuji.me/xxtop/releases/v0.2.0/xxtop-key.asc)，按下方[离线校验](#离线与单文件)操作。yum、apt 和 pip 的源地址直接使用 `xuji.me`，无需套用代理前缀。
