@@ -40,3 +40,7 @@ python3 packaging/repository.py stage ../site --packages ../packages
 7. Publish only the verified static tree, including `.nojekyll`, at the root of `gh-pages`. Check the direct URLs at `https://xuji.me/xxtop/` and the third-party GH-Proxy URLs against the release checksums. Retain old packages and hashed metadata so in-flight clients can finish during a CDN update.
 
 The project signing key fingerprint is `82FD 076A C41B 702E 52C4 0AB3 F87C D334 D648 C48D`. The build, indexing and verification scripts do not require a private key.
+
+## Experimental macOS Apple Silicon artifact
+
+On an arm64 Mac, run `scripts/build-macos.sh` from the tagged source tree. It maps build-machine paths to stable prefixes and produces `dist/macos/xxtop-macos-arm64` and `dist/macos/SHA256SUMS`. Verify with `python3 scripts/macos_smoke.py dist/macos/xxtop-macos-arm64` on physical Apple Silicon hardware; CI virtual machines need only run demo and unit tests. Publish as a prerelease; never overwrite the stable Linux / package repository artifacts.

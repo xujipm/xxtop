@@ -31,7 +31,18 @@ xxtop --doctor             # 核对数据来源、版本、编号、缺失指标
 
 ## macOS（Apple Silicon 实验版）
 
-目前可从此分支源码编译原生 ARM64 版本，无需 sudo 或安装 Linux GPU 驱动：
+**[下载 macOS ARM64 实验版 v0.3.0-alpha.2](https://github.com/xujipm/xxtop/releases/tag/v0.3.0-alpha.2)**。Linux 稳定版和 yum / apt / pip 源仍使用 v0.2.0。
+
+从实验版附件下载二进制与 SHA256SUMS 到同一个目录，验证后安装：
+
+```sh
+shasum -a 256 -c SHA256SUMS
+mkdir -p ~/.local/bin
+install -m 755 xxtop-macos-arm64 ~/.local/bin/xxtop
+~/.local/bin/xxtop --lang zh
+```
+
+也可从源码编译原生 ARM64 版本，无需 sudo 或安装 Linux GPU 驱动：
 
 ```sh
 cargo build --release --locked

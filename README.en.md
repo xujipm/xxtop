@@ -83,4 +83,4 @@ cargo test --locked
 
 ### Apple Silicon (experimental)
 
-Build from source with `cargo build --release --locked`, then run `xxtop --vendor apple`. See [macOS collection and limitations](docs/compatibility.md#macos-apple-silicon).
+Download the [macOS arm64 prerelease](https://github.com/xujipm/xxtop/releases/tag/v0.3.0-alpha.2), verify its SHA256SUMS, and install the binary to a directory on PATH. Alternatively build from source with `cargo build --release --locked`, then run `xxtop --vendor apple`. Linux stable packages remain at v0.2.0. See [macOS collection and limitations](docs/compatibility.md#macos-apple-silicon).
