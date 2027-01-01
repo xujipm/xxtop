@@ -10,7 +10,7 @@ pub fn versions(v: Vendor, s: &Stack) -> String {
         v.toolkit(),
         text(&s.toolkit)
     );
-    if v != Vendor::Amd {
+    if !matches!(v, Vendor::Amd | Vendor::Apple) {
         let _ = write!(header, "  {} {}", v.tool(), text(&s.tool_version));
     }
     if v == Vendor::Hygon {
@@ -84,6 +84,11 @@ pub fn snapshot(f: &Frame, doctor: bool, zh: bool) -> String {
             })
         );
         if doctor {
+            if d.vendor == Vendor::Apple
+                && let Some(cores) = d.compute_units
+            {
+                let _ = writeln!(out, "   GPU cores={cores}  memory_scope={}", d.memory_scope);
+            }
             let _ = writeln!(
                 out,
                 "   driver={}  VBIOS={}  UUID={}  metrics={}  SCLK={} MHz  MCLK={} MHz",
@@ -110,6 +115,9 @@ pub fn snapshot(f: &Frame, doctor: bool, zh: bool) -> String {
         val(h.swap_total_mib, 0),
         age(h.uptime_s)
     );
+    if f.devices.iter().any(|d| d.vendor == Vendor::Apple) {
+        out.push_str(if zh { "\nApple GPU: 已用为驱动报告的 GPU 在用内存，总量为整机共享物理内存（非独立显存、非 GPU 可用上限）。\n" } else { "\nApple GPU: used is driver-reported GPU in-use memory; total is shared physical RAM, not dedicated VRAM or a GPU allocation limit.\n" });
+    }
     if f.stacks.values().any(|s| s.process_source != "disabled") {
         out.push_str(if zh{"\n进程显存按卡列出，整卡利用率和显存包含同卡上的其他进程。\n"}else{"\nPID MiB is per card. CARD memory and utilization include all processes on that card.\n"});
         out.push_str("CARD         PID USER        PID MiB  CARD USED/TOTAL  CARD%   TEMP C  POWER W    CPU% RSS MiB     TIME COMMAND\n");
@@ -144,7 +152,13 @@ pub fn snapshot(f: &Frame, doctor: bool, zh: bool) -> String {
                 );
             }
         }
-        if f.processes.is_empty() {
+        if f.processes.is_empty() && f.stacks.values().any(|s| s.process_source == "unavailable") {
+            out.push_str(if zh {
+                "进程级 GPU 数据不可用\n"
+            } else {
+                "Per-process GPU data unavailable\n"
+            });
+        } else if f.processes.is_empty() {
             out.push_str(if zh {
                 "没有可见的加速卡进程\n"
             } else {
@@ -176,7 +190,7 @@ pub fn prometheus(f: &Frame) -> String {
         }),
         (
             "memory_total_bytes",
-            "Device memory capacity, bytes.",
+            "Device memory capacity, bytes (Apple: shared system physical RAM).",
             |d| d.vram_total_mib.map(|n| n * MIB),
         ),
         (

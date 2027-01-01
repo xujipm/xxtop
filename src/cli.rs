@@ -132,7 +132,7 @@ pub struct Selector {
 impl std::str::FromStr for Selector {
     type Err = String;
     fn from_str(input: &str) -> Result<Self, String> {
-        let fail = || format!("invalid device '{input}' (try HY:0,NP:1.0,NV:0-3,AMD:1)");
+        let fail = || format!("invalid device '{input}' (try HY:0,NP:1.0,NV:0-3,AMD:1,AP:0)");
         let (vendor, number) = if let Some((v, n)) = input.split_once(':') {
             (
                 Some(<Vendor as ValueEnum>::from_str(v, true).map_err(|_| fail())?),
@@ -175,11 +175,11 @@ impl Selector {
 #[command(
     name = "xxtop",
     version,
-    about = "Read-only Linux accelerator monitor · Hygon / Huawei Ascend / NVIDIA / AMD",
+    about = "Read-only accelerator monitor · Hygon / Huawei Ascend / NVIDIA / AMD / Apple Silicon",
     after_help = "Keys: 1 overview  2 history  3 tree  4 users  5 system  d devices  Enter detail\n      Space mark  v marked only  s search  p pause  ? help  q quit\nPipes default to a single snapshot. No signaling or device configuration commands."
 )]
 pub struct Options {
-    /// Select vendors: hygon,ascend,nvidia,amd (aliases: hy,huawei,np,nv,rocm)
+    /// Select vendors: hygon,ascend,nvidia,amd,apple (aliases: hy,huawei,np,nv,rocm,metal)
     #[arg(
         long,
         alias = "vendors",

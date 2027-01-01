@@ -1,6 +1,6 @@
 # xxtop
 
-Find out which process uses each accelerator and how much memory is left on that card. A Linux terminal monitor written in Rust for Hygon DCUs, Huawei Ascend NPUs, NVIDIA GPUs and AMD GPUs.
+Find out which process uses each accelerator and how much memory is left on that card. A Rust terminal monitor for Hygon DCUs, Huawei Ascend NPUs, NVIDIA and AMD GPUs on Linux, with an experimental native Apple Silicon macOS backend.
 
 [中文](README.md) · [Releases](https://github.com/xujipm/xxtop/releases/latest) · [Project package repositories](https://xuji.me/xxtop/) · [Manual](docs/xxtop.1) · [Compatibility](docs/compatibility.md)
 
@@ -80,3 +80,7 @@ cargo test --locked
 ```
 
 [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.txt) · [Packaging](packaging/README.md). Keyboard interactions draw inspiration from [nvitop](https://github.com/XuehaiPan/nvitop). The replay reader accepts [hcutop](https://github.com/xujipm/hcutop) snapshots.
+
+### Apple Silicon (experimental)
+
+Build from source with `cargo build --release --locked`, then run `xxtop --vendor apple`. See [macOS collection and limitations](docs/compatibility.md#macos-apple-silicon).

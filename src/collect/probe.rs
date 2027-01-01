@@ -112,6 +112,7 @@ impl Probe {
             Vendor::Ascend => self.ascend(o, b),
             Vendor::Nvidia => self.nvidia(o, b),
             Vendor::Hygon | Vendor::Amd => self.drm(o, b),
+            Vendor::Apple => Err("Apple Silicon requires macOS".into()),
         };
         match result {
             Ok(mut f) => {

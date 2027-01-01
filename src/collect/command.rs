@@ -23,7 +23,7 @@ pub fn locate(v: Vendor, opt: &Options) -> Option<PathBuf> {
         Vendor::Hygon => &opt.hy_smi_path,
         Vendor::Ascend => &opt.npu_smi_path,
         Vendor::Nvidia => &opt.nvidia_smi_path,
-        Vendor::Amd => return None,
+        Vendor::Amd | Vendor::Apple => return None,
     };
     if let Some(p) = override_path {
         return Some(p.clone());

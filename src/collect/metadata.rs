@@ -39,6 +39,7 @@ fn installed(v: Vendor, root: &Path) -> String {
     let mut result = match v {
         Vendor::Hygon => from_file(&root.join(".dtk_version"), &[]),
         Vendor::Amd => from_file(&root.join(".info/version"), &[]),
+        Vendor::Apple => String::new(),
         Vendor::Ascend => {
             let mut s = String::new();
             for name in [
@@ -94,6 +95,7 @@ pub fn stack(v: Vendor, tool: Option<&Path>) -> Stack {
         ..Default::default()
     };
     let paths = match v {
+        Vendor::Apple => Vec::new(),
         Vendor::Hygon => {
             for driver in ["hydcu", "hycu"] {
                 s.driver = value(&read(format!("/sys/module/{driver}/version")));

@@ -1,8 +1,8 @@
 [package]
 name = "xxtop"
-version = "0.2.0"
+version = "0.3.0-alpha.1"
 edition = "2024"
-description = "Read-only, multi-vendor Linux accelerator monitor for Hygon, Huawei Ascend, NVIDIA and AMD"
+description = "Read-only, multi-vendor accelerator monitor for Linux and Apple Silicon macOS"
 repository = "https://github.com/xujipm/xxtop"
 license = "MIT"
 exclude = ["docs/images/", ".github/", "dist/"]

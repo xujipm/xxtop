@@ -41,6 +41,9 @@ pub fn past(n: usize, node: Option<Vendor>) -> impl Iterator<Item = Frame> {
     })
 }
 fn at(t: f64, node: Option<Vendor>) -> Frame {
+    if node == Some(Vendor::Apple) {
+        return crate::demo::apple_demo(t);
+    }
     let mut f = Frame::new("demo");
     let wave =
         |i: usize| (t * 0.47 + i as f64 * 2.8).sin() * 5. + (t * 0.27 + i as f64 * 0.45).cos() * 3.;
@@ -275,4 +278,33 @@ fn at(t: f64, node: Option<Vendor>) -> Frame {
         })
     }
     f
+}
+
+fn apple_demo(t: f64) -> Frame {
+    let mut frame = Frame::new("demo");
+    frame.host = Host {
+        name: "mac-demo".into(),
+        os: "macOS (simulated)".into(),
+        ram_total_mib: Some(16384.),
+        ram_used_mib: Some(10240.),
+        ..Default::default()
+    };
+    let mut d = Device::new(Vendor::Apple, 0, None);
+    d.name = "Apple Silicon (demo)".into();
+    d.memory_scope = "unified_system".into();
+    d.util_pct = Some(35. + (t * 0.3).sin() * 20.);
+    d.vram_used_mib = Some(3072. + (t * 0.1).sin() * 512.);
+    d.vram_total_mib = frame.host.ram_total_mib;
+    d.vram_pct = ratio(d.vram_used_mib, d.vram_total_mib);
+    frame.devices.push(d);
+    frame.stacks.insert(
+        Vendor::Apple,
+        Stack {
+            source: "simulated".into(),
+            id_space: "AGX".into(),
+            process_source: "unavailable".into(),
+            ..Default::default()
+        },
+    );
+    frame
 }

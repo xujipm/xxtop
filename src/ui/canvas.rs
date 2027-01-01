@@ -35,6 +35,7 @@ pub fn vendor(v: Vendor) -> Color {
         Vendor::Ascend => VIOLET,
         Vendor::Nvidia => GREEN,
         Vendor::Amd => GOLD,
+        Vendor::Apple => SKY,
     }
 }
 pub fn memory_color(m: Metric) -> Color {

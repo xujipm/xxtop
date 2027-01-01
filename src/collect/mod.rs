@@ -1,5 +1,7 @@
 //! Independent vendor probes share a single deadline. Sampling is serial
 //! across frames, concurrent only across independent vendors.
+#[cfg(any(target_os = "macos", test))]
+mod apple;
 mod command;
 mod host;
 mod metadata;
@@ -46,6 +48,9 @@ impl Live {
         let mut probes = Vec::new();
         let mut missing = Vec::new();
         for v in Vendor::ALL {
+            if cfg!(target_os = "macos") && o.allowed(Vendor::Apple) {
+                break;
+            }
             if !o.allowed(v) {
                 continue;
             }
@@ -76,12 +81,21 @@ impl Live {
         }
         Self {
             probes,
-            host: host::HostReader::new(!o.no_processes),
+            host: host::HostReader::new(
+                !o.no_processes && !(cfg!(target_os = "macos") && o.allowed(Vendor::Apple)),
+            ),
             missing,
         }
     }
     pub fn sample(&mut self, o: &Options, stop: &AtomicBool) -> Result<Frame, String> {
+        #[cfg(target_os = "macos")]
+        if o.allowed(Vendor::Apple) {
+            return apple::sample(o, stop);
+        }
         if self.probes.is_empty() {
+            if o.vendor.contains(&Vendor::Apple) && !cfg!(target_os = "macos") {
+                return Err("Apple Silicon live collection requires macOS; use --demo --vendor apple for offline preview".into());
+            }
             return Err(if self.missing.is_empty() {
                 "no accelerator source found. Check Linux DRM permissions or install hy-smi, npu-smi or nvidia-smi. Try --demo or --replay FILE offline".into()
             } else {

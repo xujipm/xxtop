@@ -33,6 +33,8 @@ pub enum Vendor {
     Nvidia,
     #[value(alias = "rocm")]
     Amd,
+    #[value(alias = "metal", alias = "ap")]
+    Apple,
 }
 impl Vendor {
     pub const ALL: [Self; 4] = [Self::Hygon, Self::Ascend, Self::Nvidia, Self::Amd];
@@ -42,6 +44,7 @@ impl Vendor {
             Self::Ascend => "NP",
             Self::Nvidia => "NV",
             Self::Amd => "AMD",
+            Self::Apple => "AP",
         }
     }
     pub fn name(self) -> &'static str {
@@ -50,6 +53,7 @@ impl Vendor {
             Self::Ascend => "Huawei Ascend",
             Self::Nvidia => "NVIDIA",
             Self::Amd => "AMD",
+            Self::Apple => "Apple Silicon",
         }
     }
     pub fn tool(self) -> &'static str {
@@ -58,6 +62,7 @@ impl Vendor {
             Self::Ascend => "npu-smi",
             Self::Nvidia => "nvidia-smi",
             Self::Amd => "hwmon",
+            Self::Apple => "ioreg",
         }
     }
     pub fn toolkit(self) -> &'static str {
@@ -66,6 +71,7 @@ impl Vendor {
             Self::Ascend => "CANN",
             Self::Nvidia => "CUDA",
             Self::Amd => "ROCm",
+            Self::Apple => "Metal",
         }
     }
 }
@@ -128,6 +134,9 @@ pub struct Device {
     pub vram_used_mib: Metric,
     pub vram_total_mib: Metric,
     pub vram_pct: Metric,
+    /// Apple GPU uses shared physical memory, not dedicated VRAM.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub memory_scope: String,
     pub temp_c: Metric,
     pub junction_c: Metric,
     pub memory_c: Metric,
@@ -193,6 +202,7 @@ impl Device {
             &mut self.vbios_version,
             &mut self.health,
             &mut self.runtime_status,
+            &mut self.memory_scope,
         ]);
         self.firmware = std::mem::take(&mut self.firmware)
             .into_iter()

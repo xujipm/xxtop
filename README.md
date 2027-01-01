@@ -1,6 +1,6 @@
 # xxtop
 
-**一眼看清哪个进程用了哪张卡，以及每张卡还剩多少资源。** 用 Rust 编写的 Linux 终端监控工具，支持海光 DCU、华为昇腾 NPU、NVIDIA 和 AMD GPU。默认每轮采集后等待 1 秒，普通用户即可运行。
+**一眼看清哪个进程用了哪张卡，以及每张卡还剩多少资源。** 用 Rust 编写的终端监控工具，支持 Linux 海光 DCU、华为昇腾 NPU、NVIDIA 和 AMD GPU，以及实验性的 macOS Apple Silicon GPU 后端。默认每轮采集后等待 1 秒，普通用户即可运行。
 
 [English](README.en.md) · [直连与 GH-Proxy 下载](https://xuji.me/xxtop/#binary) · [GitHub Releases](https://github.com/xujipm/xxtop/releases/latest) · [yum / apt / pip](https://xuji.me/xxtop/#yum) · [安装指南](docs/install.md) · [兼容性与测试](docs/compatibility.md)
 
@@ -28,6 +28,21 @@ xxtop --doctor             # 核对数据来源、版本、编号、缺失指标
 ```
 
 想在无卡机器上体验，运行 `xxtop --demo --vendor hygon --lang zh`。单独指定一个厂商会模拟它的八卡节点。`xxtop --demo` 展示四种采集格式的混合演示。实机采集失败时会提示原因，不会自动切换到演示数据。
+
+## macOS（Apple Silicon 实验版）
+
+目前可从此分支源码编译原生 ARM64 版本，无需 sudo 或安装 Linux GPU 驱动：
+
+```sh
+cargo build --release --locked
+mkdir -p ~/.local/bin
+install -m 755 target/release/xxtop ~/.local/bin/xxtop
+xxtop --vendor apple
+xxtop --doctor --lang zh
+xxtop --no-processes --json
+```
+
+默认在 Apple Silicon Mac 上自动使用只读 AGX IORegistry 采集器。GPU 使用率、GPU 在用内存、GPU 核心数、统一物理内存及可见 AGX 客户端 PID 可读取；GPU 内存总量指整机共享 RAM，而非独立显存或最大分配额，主机 RAM 使用量包含缓存。客户端可能空闲，进程 RSS 并非 GPU 内存。逐进程 GPU 内存/利用率、设备温度/功耗和主机 CPU 利用率暂不可用，以 `--` 表示。AGX 属性不是稳定的公共 API，系统更新后需要重新验证。详见 [macOS 兼容性说明](docs/compatibility.md#macos-apple-silicon)。
 
 ## 安装
 

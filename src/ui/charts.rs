@@ -30,7 +30,17 @@ impl Series {
                 TEAL,
                 "%",
             ),
-            Self::Memory => (a.tr("显存占用", "VRAM used"), SKY, "%"),
+            Self::Memory => (
+                if card.is_some_and(|d| d.vendor == Vendor::Apple)
+                    || a.frame.devices.iter().all(|d| d.vendor == Vendor::Apple)
+                {
+                    a.tr("GPU 占统一内存", "GPU / shared RAM")
+                } else {
+                    a.tr("显存占用", "VRAM used")
+                },
+                SKY,
+                "%",
+            ),
             Self::Temperature => (
                 if card.is_some() {
                     a.tr("温度", "Temperature")

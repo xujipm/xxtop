@@ -91,3 +91,14 @@ python3 scripts/kernel_smoke.py dist/xxtop-linux-arm64 --platform linux/arm64 --
 - 华为 [npu-smi 说明](https://www.hiascend.com/doc_center/source/zh/Atlas%20300I%20Duo%20Inference%20Card/Atlas%20300I%20Duo%20Inference%20Card/apn_016.html)、[昇腾 910B3 输出样例](https://github.com/vllm-project/vllm-ascend/issues/12113)。
 - NVIDIA [System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/)，Linux [AMDGPU 传感器](https://kernel.org/doc/html/latest/gpu/amdgpu/thermal.html)和[驱动属性](https://docs.kernel.org/next/gpu/amdgpu/driver-misc.html)。
 - 交互和同类项目参考 [nvitop](https://github.com/XuehaiPan/nvitop)、[hy-smi](https://github.com/rookie-J/hy-smi) 和 [hysmi-top](https://github.com/mcocdaa/hysmi-top)。
+
+## macOS Apple Silicon
+
+实验性原生 ARM64 后端，已在 macOS 27.3 / Apple M6 验证。无 sudo、无后台服务，无需访问 Linux 设备节点。只读取固定路径的系统命令。
+
+- `ioreg -r -c IOAccelerator -l -w0 -d 1`：从单一 Apple AGX 设备读取型号、gpu-core-count、PerformanceStatistics 的 Device Utilization % 和 In use system memory（字节）。不把 Alloc system memory 或 driver 字段冒充在用值；缺失保持未知。
+- `sysctl hw.memsize`：共享物理 RAM 总量。JSON 保留兼容字段 `vram_used_mib`、`vram_total_mib`，新增 `memory_scope: unified_system`。占比为 GPU 在用内存除以整机物理内存，非独立显存、可用量或 Metal 推荐工作集上限。CPU 与 GPU RAM 不能相加。
+- `vm_stat` 以物理内存减 free/speculative 页估算主机占用（含可回收缓存，不等同于活动监视器的内存使用）；交换区与负载来自 sysctl。
+- 默认另查 AGXDeviceUserClient creator PID，并用固定参数 ps 仅查询这些 PID。多连接按 PID 合并，名字不符不归因。客户端不一定正在执行 GPU 工作；RSS 和 CPU 是主机进程指标。GPU 逐 PID 内存和利用率未知，不从 RSS 推算。--no-processes 不查询客户端或进程。--args 目前不采集 Apple 进程完整命令行。
+- 温度、功耗、时钟、驱动独立版本、主机 CPU 利用率与 ANE 数据尚未接入，保持未知；未自动启用 powermetrics 或提升权限。
+- Apple IORegistry 统计字段不是公开稳定 API；如系统版本变化导致读取失败，不回退到模拟数据。默认仅支持单个 AGX 设备，Intel Mac 不支持。

@@ -68,7 +68,12 @@ fn section(c: &mut Canvas, a: &App, y: usize, first: usize, slots: usize) {
     if s.active_readings > 0 && s.active_readings < len {
         avg.push_str(&format!(" ({}/{len})", s.active_readings))
     }
-    let mem = format!("VRAM {}", capacity(s.used, s.total));
+    let label = if a.frame.devices.iter().all(|d| d.vendor == Vendor::Apple) {
+        "GPU RAM"
+    } else {
+        "VRAM"
+    };
+    let mem = format!("{label} {}", capacity(s.used, s.total));
     let power = match s.point.power {
         Some(w) if w >= 1000. => format!("{:.2} kW", w / 1000.),
         m => unit(m, " W"),
@@ -224,19 +229,20 @@ impl DeviceLayout {
         } else {
             "UTIL"
         };
+        let apple = a.frame.devices.iter().all(|d| d.vendor == Vendor::Apple);
         for (col, title) in [
             (self.id, "ID"),
             (self.model, "MODEL"),
             (self.util, kind),
             (self.spark, "HISTORY"),
-            (self.mem, "VRAM"),
+            (self.mem, if apple { "SHARED" } else { "VRAM" }),
             (self.bus, "PCI BUS"),
             (self.health, "HEALTH"),
         ] {
             col.left(c, y, title, ink(MUTED))
         }
         for (col, title) in [
-            (self.mib, "VRAM MiB"),
+            (self.mib, if apple { "GPU RAM MiB" } else { "VRAM MiB" }),
             (self.temp, "TEMP"),
             (self.power, if self.power.w > 5 { "W/CAP" } else { "W" }),
             (

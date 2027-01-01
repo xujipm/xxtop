@@ -6,7 +6,7 @@ fn kind(v: Vendor) -> &'static str {
     match v {
         Vendor::Hygon => "HCU",
         Vendor::Ascend => "NPU",
-        Vendor::Amd | Vendor::Nvidia => "GPU",
+        Vendor::Amd | Vendor::Nvidia | Vendor::Apple => "GPU",
     }
 }
 
@@ -203,7 +203,7 @@ fn versions(c: &mut Canvas, a: &App, v: Vendor, s: &Stack, top: usize) -> usize 
     };
     let driver = ("Driver", driver);
     let kit = (v.toolkit(), s.toolkit.as_str());
-    let tool = if v == Vendor::Amd {
+    let tool = if matches!(v, Vendor::Amd | Vendor::Apple) {
         ("Source", s.source.as_str())
     } else {
         (v.tool(), s.tool_version.as_str())
@@ -279,9 +279,9 @@ pub fn metadata(c: &mut Canvas, a: &App) -> usize {
             Vendor::Hygon => ("HYHAL", s.hyhal.as_str()),
             Vendor::Nvidia => ("CUDA max", s.cuda_max.as_str()),
             Vendor::Ascend => ("FW", s.firmware.as_str()),
-            Vendor::Amd => ("IDs", s.id_space.as_str()),
+            Vendor::Amd | Vendor::Apple => ("IDs", s.id_space.as_str()),
         };
-        let tool = if v == Vendor::Amd {
+        let tool = if matches!(v, Vendor::Amd | Vendor::Apple) {
             ("Source", s.source.as_str())
         } else {
             (v.tool(), s.tool_version.as_str())

@@ -189,3 +189,27 @@ fn single_vendor_demo_is_one_eight_device_node() {
         }
     }
 }
+
+#[test]
+fn apple_demo_is_explicit_and_shared() {
+    let f = json(&["--demo", "--vendor", "apple"]);
+    assert_eq!(f["mode"], "demo");
+    assert_eq!(f["devices"].as_array().unwrap().len(), 1);
+    assert_eq!(f["devices"][0]["id"], "AP:0");
+    assert_eq!(f["devices"][0]["memory_scope"], "unified_system");
+    assert_eq!(f["devices"][0]["vram_total_mib"], 16384.);
+    assert_eq!(f["devices"][0]["temp_c"], Value::Null);
+    assert!(f["processes"].as_array().unwrap().is_empty());
+    assert!(
+        ok(&[
+            "--demo",
+            "--vendor",
+            "apple",
+            "--devices",
+            "AP:0",
+            "--lang",
+            "en"
+        ])
+        .contains("shared physical RAM")
+    );
+}

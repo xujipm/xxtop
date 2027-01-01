@@ -52,6 +52,7 @@ pub fn power_guards(v: Vendor) -> Vec<PathBuf> {
                 Vendor::Ascend => "0x19e5",
                 Vendor::Hygon => "0x1d94",
                 Vendor::Amd => "0x1002",
+                Vendor::Apple => return None,
             };
             if vendor != m {
                 return None;
