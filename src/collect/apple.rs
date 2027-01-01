@@ -176,10 +176,61 @@ fn swap_usage(s: &str, key: &str) -> Metric {
     measured(amount.parse::<f64>().ok().map(|x| x * factor))
 }
 
+// sysinfo wraps Darwin's native host_processor_info. Keep one instance for
+// the lifetime of a live source so samples use counter deltas, not process CPU.
+#[cfg(target_os = "macos")]
+pub struct CpuSampler {
+    system: Option<sysinfo::System>,
+    last: Option<std::time::Instant>,
+}
+#[cfg(target_os = "macos")]
+impl CpuSampler {
+    pub fn new(enabled: bool) -> Self {
+        let mut system = enabled.then(sysinfo::System::new).and_then(Result::ok);
+        let last = system.as_mut().map(|s| {
+            s.refresh_cpu_usage();
+            std::time::Instant::now()
+        });
+        Self { system, last }
+    }
+    fn read(&mut self, budget: super::command::Budget<'_>) -> Metric {
+        use std::{
+            thread,
+            time::{Duration, Instant},
+        };
+        let s = self.system.as_mut()?;
+        let last = self.last?;
+        // The first counter reading is not a CPU percentage. Wait only when
+        // necessary, and never sleep past the shared deadline or cancellation.
+        let ready = last + sysinfo::MINIMUM_CPU_UPDATE_INTERVAL;
+        while Instant::now() < ready {
+            if !budget.available() {
+                return None;
+            }
+            thread::sleep(
+                ready
+                    .saturating_duration_since(Instant::now())
+                    .min(Duration::from_millis(5))
+                    .min(budget.deadline.saturating_duration_since(Instant::now())),
+            );
+        }
+        if !budget.available() {
+            return None;
+        }
+        s.refresh_cpu_usage();
+        self.last = Some(Instant::now());
+        if s.cpus().is_empty() {
+            return None;
+        }
+        pct(Some(f64::from(s.global_cpu_usage())))
+    }
+}
+
 #[cfg(target_os = "macos")]
 pub fn sample(
     o: &crate::cli::Options,
     stop: &std::sync::atomic::AtomicBool,
+    cpu: &mut CpuSampler,
 ) -> Result<Frame, String> {
     use super::command::Budget;
     use std::{path::Path, time::Instant};
@@ -281,6 +332,10 @@ pub fn sample(
             .filter_map(|n| n.parse::<f64>().ok())
             .take(3)
             .collect();
+    }
+    f.host.cpu_pct = cpu.read(budget);
+    if f.host.cpu_pct.is_none() {
+        f.warn("Apple: host CPU utilization unavailable or sample budget exhausted.");
     }
     f.devices.push(gpu);
     f.stacks.insert(

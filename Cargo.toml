@@ -1,6 +1,6 @@
 [package]
 name = "xxtop"
-version = "0.3.0-alpha.1"
+version = "0.3.0-alpha.2"
 edition = "2024"
 description = "Read-only, multi-vendor accelerator monitor for Linux and Apple Silicon macOS"
 repository = "https://github.com/xujipm/xxtop"
@@ -20,6 +20,9 @@ time = { version = "0.3", default-features = false, features = ["parsing"] }
 unicode-width = "0.2"
 unicode-segmentation = "1"
 rustix = { version = "1", features = ["process", "param", "fs"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 
 [profile.release]
 opt-level = 3

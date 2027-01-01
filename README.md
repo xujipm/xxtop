@@ -42,7 +42,7 @@ xxtop --doctor --lang zh
 xxtop --no-processes --json
 ```
 
-默认在 Apple Silicon Mac 上自动使用只读 AGX IORegistry 采集器。GPU 使用率、GPU 在用内存、GPU 核心数、统一物理内存及可见 AGX 客户端 PID 可读取；GPU 内存总量指整机共享 RAM，而非独立显存或最大分配额，主机 RAM 使用量包含缓存。客户端可能空闲，进程 RSS 并非 GPU 内存。逐进程 GPU 内存/利用率、设备温度/功耗和主机 CPU 利用率暂不可用，以 `--` 表示。AGX 属性不是稳定的公共 API，系统更新后需要重新验证。详见 [macOS 兼容性说明](docs/compatibility.md#macos-apple-silicon)。
+默认在 Apple Silicon Mac 上自动使用只读 AGX IORegistry 采集器。整机 CPU 使用率、GPU 使用率、GPU 在用内存、GPU 核心数、统一物理内存及可见 AGX 客户端 PID 可读取；GPU 内存总量指整机共享 RAM，而非独立显存或最大分配额，主机 RAM 使用量包含缓存。客户端可能空闲，进程 RSS 并非 GPU 内存。逐进程 GPU 内存/利用率、设备温度/功耗暂不可用，以 `--` 表示。AGX 属性不是稳定的公共 API，系统更新后需要重新验证。详见 [macOS 兼容性说明](docs/compatibility.md#macos-apple-silicon)。
 
 ## 安装
 

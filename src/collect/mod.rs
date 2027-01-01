@@ -42,6 +42,8 @@ pub struct Live {
     probes: Vec<Probe>,
     host: host::HostReader,
     missing: Vec<String>,
+    #[cfg(target_os = "macos")]
+    apple_cpu: apple::CpuSampler,
 }
 impl Live {
     pub fn new(o: &Options) -> Self {
@@ -85,12 +87,14 @@ impl Live {
                 !o.no_processes && !(cfg!(target_os = "macos") && o.allowed(Vendor::Apple)),
             ),
             missing,
+            #[cfg(target_os = "macos")]
+            apple_cpu: apple::CpuSampler::new(o.allowed(Vendor::Apple)),
         }
     }
     pub fn sample(&mut self, o: &Options, stop: &AtomicBool) -> Result<Frame, String> {
         #[cfg(target_os = "macos")]
         if o.allowed(Vendor::Apple) {
-            return apple::sample(o, stop);
+            return apple::sample(o, stop, &mut self.apple_cpu);
         }
         if self.probes.is_empty() {
             if o.vendor.contains(&Vendor::Apple) && !cfg!(target_os = "macos") {

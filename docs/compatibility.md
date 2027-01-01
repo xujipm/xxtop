@@ -98,7 +98,7 @@ python3 scripts/kernel_smoke.py dist/xxtop-linux-arm64 --platform linux/arm64 --
 
 - `ioreg -r -c IOAccelerator -l -w0 -d 1`：从单一 Apple AGX 设备读取型号、gpu-core-count、PerformanceStatistics 的 Device Utilization % 和 In use system memory（字节）。不把 Alloc system memory 或 driver 字段冒充在用值；缺失保持未知。
 - `sysctl hw.memsize`：共享物理 RAM 总量。JSON 保留兼容字段 `vram_used_mib`、`vram_total_mib`，新增 `memory_scope: unified_system`。占比为 GPU 在用内存除以整机物理内存，非独立显存、可用量或 Metal 推荐工作集上限。CPU 与 GPU RAM 不能相加。
-- `vm_stat` 以物理内存减 free/speculative 页估算主机占用（含可回收缓存，不等同于活动监视器的内存使用）；交换区与负载来自 sysctl。
+- `vm_stat` 以物理内存减 free/speculative 页估算主机占用（含可回收缓存，不等同于活动监视器的内存使用）；交换区与负载来自 sysctl。CPU 使用率由 sysinfo 的 Darwin 原生 CPU 计数器计算两次采样差值；采样间隔至少 200 ms，首次不显示虚假零值，后续复用前一次计数；不依赖进程统计。
 - 默认另查 AGXDeviceUserClient creator PID，并用固定参数 ps 仅查询这些 PID。多连接按 PID 合并，名字不符不归因。客户端不一定正在执行 GPU 工作；RSS 和 CPU 是主机进程指标。GPU 逐 PID 内存和利用率未知，不从 RSS 推算。--no-processes 不查询客户端或进程。--args 目前不采集 Apple 进程完整命令行。
-- 温度、功耗、时钟、驱动独立版本、主机 CPU 利用率与 ANE 数据尚未接入，保持未知；未自动启用 powermetrics 或提升权限。
+- 温度、功耗、时钟、驱动独立版本与 ANE 数据尚未接入，保持未知；未自动启用 powermetrics 或提升权限。
 - Apple IORegistry 统计字段不是公开稳定 API；如系统版本变化导致读取失败，不回退到模拟数据。默认仅支持单个 AGX 设备，Intel Mac 不支持。

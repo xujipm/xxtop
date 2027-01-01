@@ -22,13 +22,15 @@ def run(binary):
     assert d["vram_total_mib"] == f["host"]["ram_total_mib"] > 0
     assert d["util_pct"] is not None or d["vram_used_mib"] is not None
     assert f["processes"] == []
+    assert 0 <= f["host"]["cpu_pct"] <= 100
     g = snapshot("--vendor", "apple")
     assert all(p.get("vram_mib") is None and all(a.get("vram_mib") is None
                for a in p["allocations"]) for p in g["processes"])
     assert len({p["pid"] for p in g["processes"]}) == len(g["processes"])
+    assert 0 <= g["host"]["cpu_pct"] <= 100
     print("Live GPU:", d["name"], "cores", d.get("compute_units"), "RAM MiB",
           d["vram_total_mib"], "GPU MiB", d["vram_used_mib"], "util", d["util_pct"],
-          "matched clients", len(g["processes"]))
+          "CPU %", f["host"]["cpu_pct"], "matched clients", len(g["processes"]))
     master, slave = os.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 130, 0, 0))
     original = termios.tcgetattr(master)
